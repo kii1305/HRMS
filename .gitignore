@@ -1,0 +1,18 @@
+# Dependencies and generated output
+node_modules/
+dist/
+.vercel/
+
+# Local environment and logs
+.env*
+!.env.example
+*.log
+npm-debug.log*
+
+# Local SQLite database and journal files
+server/data/*.sqlite
+server/data/*.sqlite-*
+
+# Operating system files
+.DS_Store
+Thumbs.db

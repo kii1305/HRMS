@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Karyawan</title>
+    <meta
+      name="description"
+      content="Data Karyawan HRMS Enterprise - PT LVD Induction Indonesia"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="data-karyawan-page">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Sidebar navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">L</div>
+          <div class="brand-copy">
+            <strong>HRMS</strong>
+            <span>Enterprise</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a href="../index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">◫</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="data-karyawan.html" class="nav-item active">
+            <span class="nav-icon" aria-hidden="true">☰</span>
+            <span>Employees</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span>Attendance</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">✦</span>
+            <span>Leaves</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">▣</span>
+            <span>Reports</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="sidebar-label">Company</p>
+          <div class="company-card">
+            <div class="company-logo" aria-hidden="true">LVD</div>
+            <div>
+              <strong>PT LVD</strong>
+              <span>Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar" aria-label="Top bar">
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Data Master</span>
+            <span class="divider">/</span>
+            <span class="current">Data Karyawan</span>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-box" aria-label="Search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Search" />
+            </label>
+
+            <button class="btn btn-primary" type="button">Export</button>
+
+            <div class="profile-chip" aria-label="User profile">
+              <div class="avatar">AR</div>
+              <div class="profile-meta">
+                <strong>Demo Employee 008</strong>
+                <span>HR Manager</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-header page-header-karyawan" aria-labelledby="data-karyawan-title">
+          <div>
+            <p class="eyebrow">Master data</p>
+            <h1 id="data-karyawan-title">Data Karyawan</h1>
+            <p class="page-subtitle">
+              Kelola informasi data karyawan PT LVD Induction Indonesia.
+            </p>
+          </div>
+
+          <button class="btn btn-primary" type="button">Tambah Karyawan</button>
+        </section>
+
+        <section class="toolbar-panel" aria-label="Search and filter toolbar">
+          <div class="toolbar-row">
+            <label class="field field-search" aria-label="Search employees">
+              <span class="field-label sr-only">Cari karyawan</span>
+              <span class="field-icon" aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Cari karyawan" />
+            </label>
+
+            <label class="field field-select" aria-label="Filter by department">
+              <span class="field-label sr-only">Departemen</span>
+              <select>
+                <option>Semua Departemen</option>
+                <option>Information Technology</option>
+                <option>Finance &amp; Accounting</option>
+                <option>Operations</option>
+                <option>Marketing &amp; Sales</option>
+                <option>Human Resources</option>
+              </select>
+            </label>
+
+            <label class="field field-select" aria-label="Filter by status">
+              <span class="field-label sr-only">Status</span>
+              <select>
+                <option>Semua Status</option>
+                <option>Aktif</option>
+                <option>Probation</option>
+                <option>Tidak Aktif</option>
+              </select>
+            </label>
+
+            <div class="toolbar-actions">
+              <button class="btn btn-secondary" type="button">Reset</button>
+              <button class="btn btn-primary" type="button">Terapkan</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="table-panel" aria-label="Employee list table">
+          <div class="table-wrap">
+            <table class="employee-table">
+              <thead>
+                <tr>
+                  <th>ID Karyawan</th>
+                  <th>Nama</th>
+                  <th>Email</th>
+                  <th>Departemen</th>
+                  <th>Jabatan</th>
+                  <th>Tanggal Masuk</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>EMP001</td>
+                  <td>Demo Employee 001</td>
+                  <td>employee001@example.invalid</td>
+                  <td>Information Technology</td>
+                  <td>Software Developer</td>
+                  <td>12 Januari 2023</td>
+                  <td><span class="status-badge badge-active">Aktif</span></td>
+                  <td>
+                    <div class="action-group" aria-label="Employee actions">
+                      <a href="#" class="action-link">View</a>
+                      <a href="#" class="action-link">Edit</a>
+                      <button type="button" class="action-link action-delete">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>EMP002</td>
+                  <td>Demo Employee 002</td>
+                  <td>employee002@example.invalid</td>
+                  <td>Finance &amp; Accounting</td>
+                  <td>Accountant</td>
+                  <td>05 Maret 2022</td>
+                  <td><span class="status-badge badge-active">Aktif</span></td>
+                  <td>
+                    <div class="action-group" aria-label="Employee actions">
+                      <a href="#" class="action-link">View</a>
+                      <a href="#" class="action-link">Edit</a>
+                      <button type="button" class="action-link action-delete">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>EMP003</td>
+                  <td>Demo Employee 003</td>
+                  <td>employee003@example.invalid</td>
+                  <td>Operations</td>
+                  <td>Operations Supervisor</td>
+                  <td>21 Agustus 2021</td>
+                  <td><span class="status-badge badge-active">Aktif</span></td>
+                  <td>
+                    <div class="action-group" aria-label="Employee actions">
+                      <a href="#" class="action-link">View</a>
+                      <a href="#" class="action-link">Edit</a>
+                      <button type="button" class="action-link action-delete">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>EMP004</td>
+                  <td>Demo Employee 010</td>
+                  <td>employee010@example.invalid</td>
+                  <td>Marketing &amp; Sales</td>
+                  <td>Marketing Specialist</td>
+                  <td>18 Mei 2024</td>
+                  <td><span class="status-badge badge-probation">Probation</span></td>
+                  <td>
+                    <div class="action-group" aria-label="Employee actions">
+                      <a href="#" class="action-link">View</a>
+                      <a href="#" class="action-link">Edit</a>
+                      <button type="button" class="action-link action-delete">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>EMP005</td>
+                  <td>Demo Employee 011</td>
+                  <td>employee011@example.invalid</td>
+                  <td>Human Resources</td>
+                  <td>HR Staff</td>
+                  <td>07 November 2022</td>
+                  <td><span class="status-badge badge-inactive">Tidak Aktif</span></td>
+                  <td>
+                    <div class="action-group" aria-label="Employee actions">
+                      <a href="#" class="action-link">View</a>
+                      <a href="#" class="action-link">Edit</a>
+                      <button type="button" class="action-link action-delete">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <nav class="pagination" aria-label="Pagination navigation">
+          <button type="button" class="page-btn page-btn-disabled" aria-label="Previous page" disabled>
+            ‹
+          </button>
+          <button type="button" class="page-btn page-btn-current">1</button>
+          <button type="button" class="page-btn">2</button>
+          <button type="button" class="page-btn">3</button>
+          <button type="button" class="page-btn" aria-label="Next page">›</button>
+        </nav>
+
+        <div class="modal-backdrop" aria-modal="true" role="dialog" aria-labelledby="delete-title">
+          <div class="delete-modal">
+            <h2 id="delete-title">Hapus Karyawan?</h2>
+            <p>
+              Apakah Anda yakin ingin menghapus data karyawan Demo Employee 001 (EMP001)?
+              Tindakan ini tidak dapat dibatalkan.
+            </p>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary btn-modal-light">Batal</button>
+              <button type="button" class="btn btn-danger">Hapus</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

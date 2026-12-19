@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tambah Karyawan</title>
+    <meta
+      name="description"
+      content="Form tambah karyawan HRMS Enterprise PT LVD Induction Indonesia"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="form-karyawan-page">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Sidebar navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">L</div>
+          <div class="brand-copy">
+            <strong>HRMS</strong>
+            <span>Enterprise</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a href="../index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">◫</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="data-karyawan.html" class="nav-item active">
+            <span class="nav-icon" aria-hidden="true">☰</span>
+            <span>Employees</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span>Attendance</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">✦</span>
+            <span>Leaves</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">▣</span>
+            <span>Reports</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="sidebar-label">Company</p>
+          <div class="company-card">
+            <div class="company-logo" aria-hidden="true">LVD</div>
+            <div>
+              <strong>PT LVD</strong>
+              <span>Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar" aria-label="Top bar">
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Data Karyawan</span>
+            <span class="divider">/</span>
+            <span class="current">Tambah Karyawan</span>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-box" aria-label="Search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Search" />
+            </label>
+
+            <button class="btn btn-primary" type="button">Export</button>
+
+            <div class="profile-chip" aria-label="User profile">
+              <div class="avatar">AR</div>
+              <div class="profile-meta">
+                <strong>Demo Employee 008</strong>
+                <span>HR Manager</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-header page-header-form" aria-labelledby="form-title">
+          <div>
+            <p class="eyebrow">Data Karyawan</p>
+            <h1 id="form-title">Tambah Karyawan</h1>
+            <p class="page-subtitle">
+              Tambahkan data karyawan baru PT LVD Induction Indonesia.
+            </p>
+          </div>
+        </section>
+
+        <form class="employee-form" action="#" method="post">
+          <section class="form-section" aria-labelledby="personal-info-title">
+            <div class="section-heading">
+              <h2 id="personal-info-title">Informasi Personal</h2>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="employee-id">ID Karyawan <span class="required-mark">*</span></label>
+                <input id="employee-id" class="field-input default" type="text" value="EMP006" />
+              </div>
+
+              <div class="field-group">
+                <label for="full-name">Nama Lengkap <span class="required-mark">*</span></label>
+                <input id="full-name" class="field-input default" type="text" value="Demo Employee 012" />
+              </div>
+
+              <div class="field-group">
+                <label for="company-email">Email Perusahaan <span class="required-mark">*</span></label>
+                <input id="company-email" class="field-input error" type="email" value="employee012@example.invalid" />
+                <small class="field-message error-message">Email sudah digunakan.</small>
+              </div>
+
+              <div class="field-group">
+                <label for="phone">Nomor Telepon <span class="required-mark">*</span></label>
+                <input id="phone" class="field-input focus" type="tel" value="0000000000" />
+              </div>
+
+              <div class="field-group">
+                <label for="gender">Jenis Kelamin <span class="required-mark">*</span></label>
+                <select id="gender" class="field-input valid">
+                  <option selected>Perempuan</option>
+                  <option>Laki-laki</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="birth-date">Tanggal Lahir <span class="required-mark">*</span></label>
+                <input id="birth-date" class="field-input valid" type="date" value="1990-01-01" />
+              </div>
+
+              <div class="field-group form-span-2">
+                <label for="address">Alamat Lengkap <span class="required-mark">*</span></label>
+                <textarea id="address" class="field-input default" rows="4">Alamat contoh</textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="job-info-title">
+            <div class="section-heading">
+              <h2 id="job-info-title">Informasi Pekerjaan &amp; Kontrak</h2>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="department">Departemen <span class="required-mark">*</span></label>
+                <select id="department" class="field-input default">
+                  <option>Information Technology</option>
+                  <option>Operations</option>
+                  <option>Finance &amp; Accounting</option>
+                  <option>Marketing &amp; Sales</option>
+                  <option>Human Resources</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="role">Jabatan <span class="required-mark">*</span></label>
+                <input id="role" class="field-input default" type="text" value="UI/UX Designer" />
+              </div>
+
+              <div class="field-group">
+                <label for="join-date">Tanggal Masuk <span class="required-mark">*</span></label>
+                <input id="join-date" class="field-input default" type="date" value="2025-09-01" />
+              </div>
+
+              <div class="field-group">
+                <label for="employee-status">Status Karyawan <span class="required-mark">*</span></label>
+                <select id="employee-status" class="field-input default">
+                  <option selected>Aktif</option>
+                  <option>Probation</option>
+                  <option>Tidak Aktif</option>
+                </select>
+              </div>
+
+              <div class="field-group form-span-2">
+                <label for="supervisor">Atasan / Direct Supervisor <span class="required-mark">*</span></label>
+                <input id="supervisor" class="field-input default" type="text" value="Demo Manager F" />
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="emergency-title">
+            <div class="section-heading">
+              <h2 id="emergency-title">Kontak Darurat</h2>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="emergency-name">Nama Kontak Darurat <span class="required-mark">*</span></label>
+                <input id="emergency-name" class="field-input default" type="text" value="Slamet Amelia" />
+              </div>
+
+              <div class="field-group">
+                <label for="relationship">Hubungan / Relasi <span class="required-mark">*</span></label>
+                <input id="relationship" class="field-input default" type="text" value="Orang Tua" />
+              </div>
+
+              <div class="field-group form-span-2">
+                <label for="emergency-phone">Nomor Telepon Darurat <span class="required-mark">*</span></label>
+                <input id="emergency-phone" class="field-input default" type="tel" value="0000000000" />
+              </div>
+            </div>
+          </section>
+
+          <div class="form-actions" aria-label="Form actions">
+            <button type="button" class="btn btn-secondary">Batal</button>
+            <button type="button" class="btn btn-secondary">Simpan Draft</button>
+            <button type="submit" class="btn btn-primary">Simpan Karyawan</button>
+          </div>
+        </form>
+      </main>
+    </div>
+  </body>
+</html>

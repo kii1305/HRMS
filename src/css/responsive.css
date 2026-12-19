@@ -1,0 +1,142 @@
+/* ═══ Responsive Media Queries ═══ */
+
+/* Tablet & Smaller Screens (< 1100px) */
+@media (max-width: 1099px) {
+  :root {
+    --sidebar-width: 76px;
+  }
+
+  .sidebar {
+    width: var(--sidebar-collapsed-width);
+  }
+
+  .brand-text,
+  .nav-section-title,
+  .nav-item span:not(.nav-icon),
+  .nav-badge,
+  .sidebar-footer .company-card div {
+    display: none;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .company-card {
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .content-area {
+    padding: 20px 24px;
+  }
+}
+
+/* Mobile & Small Tablets (< 768px) */
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 270px;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-xl);
+    z-index: 100;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .brand-text,
+  .nav-section-title,
+  .nav-item span:not(.nav-icon),
+  .nav-badge,
+  .sidebar-footer .company-card div {
+    display: block;
+  }
+
+  .nav-item {
+    justify-content: flex-start;
+    padding: 10px 14px;
+  }
+
+  .menu-toggle-btn {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .topbar-search {
+    display: none; /* Hide topbar search on mobile */
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .content-area {
+    padding: 16px 16px 80px;
+  }
+
+  .form-row,
+  .form-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-filters {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .table-filters input,
+  .table-filters select {
+    width: 100% !important;
+  }
+}
+
+/* Print Stylesheet for Reports / Payslips */
+@media print {
+  .sidebar,
+  .topbar,
+  .bottom-nav,
+  .btn,
+  .table-toolbar,
+  .table-pagination,
+  .toast-container {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .content-area {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .card, .table-container {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}

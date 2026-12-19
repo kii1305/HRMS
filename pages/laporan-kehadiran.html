@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan Kehadiran</title>
+    <meta
+      name="description"
+      content="Laporan Kehadiran HRMS Enterprise PT LVD Induction Indonesia"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/style.css" />
+  </head>
+  <body class="laporan-page">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Sidebar navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">L</div>
+          <div class="brand-copy">
+            <strong>HRMS</strong>
+            <span>Enterprise</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <a href="../index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">◫</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="data-karyawan.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">☰</span>
+            <span>Employees</span>
+          </a>
+          <a href="#" class="nav-item active">
+            <span class="nav-icon" aria-hidden="true">◎</span>
+            <span>Attendance</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">✦</span>
+            <span>Leaves</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">▣</span>
+            <span>Reports</span>
+          </a>
+          <a href="#" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="sidebar-label">Company</p>
+          <div class="company-card">
+            <div class="company-logo" aria-hidden="true">LVD</div>
+            <div>
+              <strong>PT LVD</strong>
+              <span>Indonesia</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar" aria-label="Top bar">
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Laporan</span>
+            <span class="divider">/</span>
+            <span class="current">Kehadiran</span>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-box" aria-label="Search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input type="search" placeholder="Search" />
+            </label>
+
+            <button class="btn btn-primary" type="button">Export</button>
+
+            <div class="profile-chip" aria-label="User profile">
+              <div class="avatar">AR</div>
+              <div class="profile-meta">
+                <strong>Demo Employee 008</strong>
+                <span>HR Manager</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-header page-header-report" aria-labelledby="report-title">
+          <div>
+            <p class="eyebrow">Laporan HR</p>
+            <h1 id="report-title">Laporan Kehadiran</h1>
+            <p class="page-subtitle">
+              Pantau dan analisa rekapitulasi data absensi karyawan PT LVD Induction Indonesia.
+            </p>
+          </div>
+        </section>
+
+        <section class="report-period" aria-label="Reporting period">
+          <span class="period-label">Periode</span>
+          <strong>01 September 2026 – 30 September 2026</strong>
+        </section>
+
+        <section class="filter-panel" aria-label="Attendance filters">
+          <div class="filter-grid">
+            <label class="field field-date">
+              <span class="field-label">Tanggal</span>
+              <input type="text" value="01 Sep 2026 - 30 Sep 2026" />
+            </label>
+
+            <label class="field field-select">
+              <span class="field-label">Departemen</span>
+              <select>
+                <option>Semua Departemen</option>
+                <option>Information Technology</option>
+                <option>Operations</option>
+                <option>Finance &amp; Accounting</option>
+                <option>Marketing &amp; Sales</option>
+              </select>
+            </label>
+
+            <label class="field field-select">
+              <span class="field-label">Karyawan</span>
+              <select>
+                <option>Semua Karyawan</option>
+                <option>Demo Employee 001</option>
+                <option>Demo Employee 002</option>
+                <option>Demo Employee 003</option>
+              </select>
+            </label>
+
+            <label class="field field-select">
+              <span class="field-label">Status Kehadiran</span>
+              <select>
+                <option>Semua Status</option>
+                <option>Hadir</option>
+                <option>Tepat Waktu</option>
+                <option>Terlambat</option>
+                <option>Izin</option>
+                <option>Cuti</option>
+                <option>Tidak Hadir</option>
+              </select>
+            </label>
+
+            <div class="filter-actions">
+              <button type="button" class="btn btn-primary">Filter</button>
+              <button type="button" class="btn btn-secondary">Reset</button>
+            </div>
+          </div>
+        </section>
+
+        <nav class="quick-filters" aria-label="Quick filters">
+          <button type="button" class="quick-filter active">Hari Ini</button>
+          <button type="button" class="quick-filter">Minggu Ini</button>
+          <button type="button" class="quick-filter">Bulan Ini</button>
+          <button type="button" class="quick-filter">Kuartal Ini</button>
+        </nav>
+
+        <section class="summary-grid" aria-label="Attendance summary cards">
+          <article class="summary-card summary-card--blue">
+            <span class="summary-label">Total Kehadiran</span>
+            <strong>1,284</strong>
+            <small>+8.3% dari bulan lalu</small>
+          </article>
+
+          <article class="summary-card summary-card--green">
+            <span class="summary-label">Tepat Waktu</span>
+            <strong>1,154</strong>
+            <small>89.9% dari total</small>
+          </article>
+
+          <article class="summary-card summary-card--amber">
+            <span class="summary-label">Terlambat</span>
+            <strong>78</strong>
+            <small>6.1% dari total</small>
+          </article>
+
+          <article class="summary-card summary-card--purple">
+            <span class="summary-label">Izin / Cuti</span>
+            <strong>32</strong>
+            <small>2.5% dari total</small>
+          </article>
+
+          <article class="summary-card summary-card--red">
+            <span class="summary-label">Tidak Hadir</span>
+            <strong>20</strong>
+            <small>1.6% dari total</small>
+          </article>
+        </section>
+
+        <section class="report-layout" aria-label="Attendance report content">
+          <article class="panel chart-panel">
+            <div class="panel-header report-panel-header">
+              <div>
+                <p class="panel-kicker">Absensi</p>
+                <h2>Tren Kehadiran Pegawai</h2>
+              </div>
+            </div>
+
+            <div class="placeholder-chart" aria-label="Attendance trend chart placeholder">
+              <div class="chart-area">
+                <span class="chart-line"></span>
+                <span class="chart-line chart-line-two"></span>
+                <span class="chart-point point-1"></span>
+                <span class="chart-point point-2"></span>
+                <span class="chart-point point-3"></span>
+                <span class="chart-point point-4"></span>
+                <span class="chart-point point-5"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel discipline-panel">
+            <div class="panel-header report-panel-header">
+              <div>
+                <p class="panel-kicker">Kedisiplinan</p>
+                <h2>Department Summary</h2>
+              </div>
+            </div>
+
+            <ul class="discipline-list">
+              <li>
+                <span>Information Technology</span>
+                <strong>94%</strong>
+              </li>
+              <li>
+                <span>Operations</span>
+                <strong>91%</strong>
+              </li>
+              <li>
+                <span>Finance &amp; Accounting</span>
+                <strong>88%</strong>
+              </li>
+              <li>
+                <span>Marketing &amp; Sales</span>
+                <strong>86%</strong>
+              </li>
+              <li>
+                <span>Human Resources</span>
+                <strong>92%</strong>
+              </li>
+            </ul>
+          </article>
+        </section>
+
+        <section class="table-panel attendance-table-panel" aria-label="Attendance details table">
+          <div class="panel-header report-panel-header table-header">
+            <div>
+              <p class="panel-kicker">Detail absensi</p>
+              <h2>Rekap Kehadiran</h2>
+            </div>
+            <div class="table-actions">
+              <button type="button" class="btn btn-secondary">Cetak Laporan</button>
+              <button type="button" class="btn btn-primary">Export CSV/Excel</button>
+            </div>
+          </div>
+
+          <div class="attendance-table-wrap">
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>ID Karyawan</th>
+                  <th>Nama Karyawan</th>
+                  <th>Departemen</th>
+                  <th>Jam Masuk</th>
+                  <th>Jam Keluar</th>
+                  <th>Durasi Kerja</th>
+                  <th>Status Kehadiran</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>03 Sep 2026</td>
+                  <td>EMP001</td>
+                  <td>Demo Employee 001</td>
+                  <td>Information Technology</td>
+                  <td>08:00</td>
+                  <td>17:30</td>
+                  <td>9 jam 30 menit</td>
+                  <td><span class="status-badge badge-success">Hadir (Tepat Waktu)</span></td>
+                </tr>
+                <tr>
+                  <td>03 Sep 2026</td>
+                  <td>EMP002</td>
+                  <td>Demo Employee 002</td>
+                  <td>Finance &amp; Accounting</td>
+                  <td>08:18</td>
+                  <td>17:45</td>
+                  <td>9 jam 27 menit</td>
+                  <td><span class="status-badge badge-warning">Terlambat</span></td>
+                </tr>
+                <tr>
+                  <td>03 Sep 2026</td>
+                  <td>EMP003</td>
+                  <td>Demo Employee 003</td>
+                  <td>Operations</td>
+                  <td>08:00</td>
+                  <td>17:00</td>
+                  <td>9 jam</td>
+                  <td><span class="status-badge badge-success">Hadir (Tepat Waktu)</span></td>
+                </tr>
+                <tr>
+                  <td>03 Sep 2026</td>
+                  <td>EMP004</td>
+                  <td>Demo Employee 010</td>
+                  <td>Marketing &amp; Sales</td>
+                  <td>08:00</td>
+                  <td>17:15</td>
+                  <td>9 jam 15 menit</td>
+                  <td><span class="status-badge badge-purple">Izin</span></td>
+                </tr>
+                <tr>
+                  <td>03 Sep 2026</td>
+                  <td>EMP005</td>
+                  <td>Demo Employee 011</td>
+                  <td>Human Resources</td>
+                  <td>-</td>
+                  <td>-</td>
+                  <td>-</td>
+                  <td><span class="status-badge badge-danger">Tidak Hadir (Alpha)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <nav class="pagination" aria-label="Pagination navigation">
+          <button type="button" class="page-btn page-btn-disabled" disabled aria-label="Previous page">‹</button>
+          <button type="button" class="page-btn page-btn-current">1</button>
+          <button type="button" class="page-btn">2</button>
+          <button type="button" class="page-btn">3</button>
+          <button type="button" class="page-btn" aria-label="Next page">›</button>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
