@@ -148,19 +148,21 @@ class Store {
     return newRecord;
   }
 
-  updateEmployee(id, updatedFields) {
+  async updateEmployee(id, updatedFields) {
     const list = this.getEmployees();
     const index = list.findIndex(emp => emp.id === id);
-    if (index !== -1) {
-      list[index] = { ...list[index], ...updatedFields };
-      this.setLocal(STORAGE_KEYS.EMPLOYEES, list);
+    if (index === -1) throw new Error('Data karyawan tidak ditemukan.');
 
-      // Persist asynchronously to the backend database
-      api.updateEmployee(id, list[index]).catch(e => console.warn('DB async update error:', e.message));
+    const updated = await api.updateEmployee(id, { ...list[index], ...updatedFields });
+    if (!updated) throw new Error('Server tidak mengembalikan data karyawan setelah diperbarui.');
 
-      return list[index];
+    const currentList = this.getEmployees();
+    const currentIndex = currentList.findIndex(emp => emp.id === id);
+    if (currentIndex !== -1) {
+      currentList[currentIndex] = updated;
+      this.setLocal(STORAGE_KEYS.EMPLOYEES, currentList);
     }
-    return null;
+    return updated;
   }
 
   deleteEmployee(id) {

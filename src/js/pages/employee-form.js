@@ -18,6 +18,7 @@ export function renderEmployeeFormPage() {
   const emp = isEdit ? store.getEmployee(employeeId) : null;
   const departments = store.getDepartments();
   const positions = store.getPositions();
+  const toDateInputValue = value => value ? String(value).slice(0, 10) : '';
 
   return `
     <div class="employee-form-page animate-fade-in">
@@ -77,7 +78,7 @@ export function renderEmployeeFormPage() {
 
             <div class="form-group">
               <label class="form-label" for="emp-birthdate">Tanggal Lahir</label>
-              <input type="date" id="emp-birthdate" class="form-control" value="${emp?.birthDate || ''}" />
+              <input type="date" id="emp-birthdate" class="form-control" value="${toDateInputValue(emp?.birthDate)}" />
             </div>
           </div>
 
@@ -121,7 +122,7 @@ export function renderEmployeeFormPage() {
           <div class="form-row-3">
             <div class="form-group">
               <label class="form-label" for="emp-joindate">Tanggal Masuk Kerja <span class="required">*</span></label>
-              <input type="date" id="emp-joindate" class="form-control" value="${emp?.joinDate || new Date().toISOString().split('T')[0]}" required />
+              <input type="date" id="emp-joindate" class="form-control" value="${toDateInputValue(emp?.joinDate) || new Date().toISOString().split('T')[0]}" required />
             </div>
 
             <div class="form-group">
@@ -232,7 +233,7 @@ export function initEmployeeFormPage() {
   }
 
   if (form) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const name = document.getElementById('emp-name').value.trim();
@@ -288,7 +289,15 @@ export function initEmployeeFormPage() {
       };
 
       if (employeeId) {
-        store.updateEmployee(employeeId, payload);
+        const saveButton = document.getElementById('btn-save-employee');
+        if (saveButton) saveButton.disabled = true;
+        try {
+          await store.updateEmployee(employeeId, payload);
+        } catch (error) {
+          showToast(`Data karyawan gagal diperbarui: ${error.message}`, 'error');
+          if (saveButton) saveButton.disabled = false;
+          return;
+        }
         showToast(`Data ${name} berhasil diperbarui`, 'success');
       } else {
         store.addEmployee(payload);
