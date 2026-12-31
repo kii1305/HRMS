@@ -3,7 +3,7 @@
  */
 import { store } from '../store.js';
 import { formatRupiah } from '../utils/format.js';
-import { showModal, showConfirmModal } from '../components/modal.js';
+import { closeModal, showModal, showConfirmModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { icon } from '../utils/icons.js';
 
@@ -19,10 +19,19 @@ export function renderPositionsPage() {
           <h1>Daftar Jabatan & Level</h1>
           <p>Standardisasi jenjang karir, kualifikasi posisi, dan benchmark gaji pokok jabatan.</p>
         </div>
-        <button class="btn btn-primary" id="btn-add-pos">
+        <button class="btn btn-primary" id="btn-add-pos" ${store.getDepartments().length ? '' : 'disabled'}>
           ${icon('plus', { size: 16 })} Tambah Jabatan Baru
         </button>
       </div>
+
+      ${store.getDepartments().length ? '' : `
+        <div class="card" style="margin-bottom: 20px;">
+          <p class="card-desc" style="margin: 0;">
+            Buat departemen terlebih dahulu sebelum menambahkan jabatan.
+            <a href="#/departments">Buka Departemen &amp; Divisi</a>
+          </p>
+        </div>
+      `}
 
       <div class="table-container">
         <div class="table-responsive">
@@ -98,7 +107,6 @@ export function initPositionsPage() {
               <option value="Senior Specialist">Senior Specialist</option>
               <option value="Supervisor">Supervisor</option>
               <option value="Manager">Manager</option>
-              <option value="Director">Director</option>
             </select>
           </div>
           <div class="form-group">
@@ -123,10 +131,19 @@ export function initPositionsPage() {
             return false;
           }
 
-          store.addPosition({ title, department, level, baseSalary });
-          showToast(`Jabatan ${title} berhasil ditambahkan ke database`, 'success');
-          setTimeout(() => window.location.reload(), 300);
-          return true;
+          const confirmButton = document.getElementById('modal-confirm-btn');
+          if (confirmButton) confirmButton.disabled = true;
+          store.addPosition({ title, department, level, baseSalary })
+            .then(() => {
+              showToast(`Jabatan ${title} berhasil disimpan ke database`, 'success');
+              closeModal();
+              window.location.reload();
+            })
+            .catch(error => {
+              showToast(`Jabatan gagal disimpan: ${error.message}`, 'error');
+              if (confirmButton) confirmButton.disabled = false;
+            });
+          return false;
         }
       });
     });

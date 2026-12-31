@@ -179,35 +179,19 @@ class Store {
     return this.get(STORAGE_KEYS.DEPARTMENTS) || [];
   }
 
-  addDepartment(dept) {
-    const list = this.getDepartments();
-    const newDept = {
-      id: `DEP${String(list.length + 1).padStart(3, '0')}`,
-      employeeCount: 0,
-      ...dept
-    };
-    list.push(newDept);
-    this.setLocal(STORAGE_KEYS.DEPARTMENTS, list);
-
-    // Async persist
-    api.createDepartment(newDept).catch(e => console.warn('DB async error:', e.message));
-
-    return newDept;
+  async addDepartment(dept) {
+    const created = await api.createDepartment(dept);
+    this.setLocal(STORAGE_KEYS.DEPARTMENTS, [...this.getDepartments(), created]);
+    return created;
   }
 
-  updateDepartment(id, updatedFields) {
-    const list = this.getDepartments();
-    const index = list.findIndex(d => d.id === id);
-    if (index !== -1) {
-      list[index] = { ...list[index], ...updatedFields };
-      this.setLocal(STORAGE_KEYS.DEPARTMENTS, list);
-
-      // Async persist
-      api.updateDepartment(id, list[index]).catch(e => console.warn('DB async error:', e.message));
-
-      return list[index];
-    }
-    return null;
+  async updateDepartment(id, updatedFields) {
+    const updated = await api.updateDepartment(id, updatedFields);
+    const departments = this.getDepartments().map(department =>
+      department.id === id ? updated : department
+    );
+    this.setLocal(STORAGE_KEYS.DEPARTMENTS, departments);
+    return updated;
   }
 
   deleteDepartment(id) {
@@ -226,19 +210,10 @@ class Store {
     return this.get(STORAGE_KEYS.POSITIONS) || [];
   }
 
-  addPosition(pos) {
-    const list = this.getPositions();
-    const newPos = {
-      id: `POS${String(list.length + 1).padStart(3, '0')}`,
-      ...pos
-    };
-    list.push(newPos);
-    this.setLocal(STORAGE_KEYS.POSITIONS, list);
-
-    // Async persist
-    api.createPosition(newPos).catch(e => console.warn('DB async error:', e.message));
-
-    return newPos;
+  async addPosition(pos) {
+    const created = await api.createPosition(pos);
+    this.setLocal(STORAGE_KEYS.POSITIONS, [...this.getPositions(), created]);
+    return created;
   }
 
   deletePosition(id) {

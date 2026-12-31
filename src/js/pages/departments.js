@@ -3,7 +3,7 @@
  */
 import { store } from '../store.js';
 import { formatRupiah } from '../utils/format.js';
-import { showModal, showConfirmModal } from '../components/modal.js';
+import { closeModal, showModal, showConfirmModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { icon } from '../utils/icons.js';
 
@@ -53,7 +53,7 @@ export function renderDepartmentsPage() {
                   ${dept.name}
                 </h3>
                 <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-                  Kepala Divisi: <strong style="color: var(--text-main);">${dept.manager}</strong>
+                  Kepala Divisi: <strong style="color: var(--text-main);">${dept.manager || 'Belum ditentukan'}</strong>
                 </p>
 
                 <!-- Headcount indicator -->
@@ -121,6 +121,8 @@ export function initDepartmentsPage() {
 
 function openDepartmentFormModal(dept = null) {
   const isEdit = Boolean(dept);
+  const employees = store.getEmployees();
+  const selectedManager = employees.find(employee => employee.name === dept?.manager)?.id || '';
   const content = `
     <form id="dept-modal-form">
       <div class="form-group">
@@ -133,11 +135,19 @@ function openDepartmentFormModal(dept = null) {
       </div>
       <div class="form-group">
         <label class="form-label">Kepala Divisi / Manager</label>
-        <input type="text" id="modal-dept-mgr" class="form-control" placeholder="Nama manager" value="${dept?.manager || ''}" required />
+        <select id="modal-dept-mgr" class="form-control">
+          <option value="">Belum ditentukan</option>
+          ${employees.map(employee => `
+            <option value="${employee.id}" ${selectedManager === employee.id ? 'selected' : ''}>
+              ${employee.name} (${employee.id})
+            </option>
+          `).join('')}
+        </select>
+        ${employees.length ? '' : '<div class="form-feedback">Tambahkan karyawan terlebih dahulu untuk memilih kepala divisi.</div>'}
       </div>
       <div class="form-group">
         <label class="form-label">Alokasi Anggaran Bulanan (IDR)</label>
-        <input type="number" id="modal-dept-budget" class="form-control" placeholder="500000000" value="${dept?.budget || 500000000}" required />
+        <input type="number" id="modal-dept-budget" class="form-control" placeholder="0" value="${dept?.budget ?? ''}" min="0" />
       </div>
     </form>
   `;
@@ -152,20 +162,30 @@ function openDepartmentFormModal(dept = null) {
       const manager = document.getElementById('modal-dept-mgr').value.trim();
       const budget = Number(document.getElementById('modal-dept-budget').value) || 0;
 
-      if (!code || !name || !manager) {
-        showToast('Semua field wajib diisi', 'error');
+      if (!code || !name) {
+        showToast('Kode dan nama departemen wajib diisi', 'error');
         return false;
       }
 
-      if (isEdit) {
-        store.updateDepartment(dept.id, { code, name, manager, budget });
-        showToast('Departemen berhasil diperbarui di database', 'success');
-      } else {
-        store.addDepartment({ code, name, manager, budget });
-        showToast('Departemen baru berhasil disimpan ke database', 'success');
-      }
-      setTimeout(() => window.location.reload(), 300);
-      return true;
+      const confirmButton = document.getElementById('modal-confirm-btn');
+      if (confirmButton) confirmButton.disabled = true;
+      const save = isEdit
+        ? store.updateDepartment(dept.id, { code, name, manager, budget })
+        : store.addDepartment({ code, name, manager, budget });
+      save
+        .then(() => {
+          showToast(
+            isEdit ? 'Departemen berhasil diperbarui di database' : 'Departemen berhasil disimpan ke database',
+            'success'
+          );
+          closeModal();
+          window.location.reload();
+        })
+        .catch(error => {
+          showToast(`Departemen gagal disimpan: ${error.message}`, 'error');
+          if (confirmButton) confirmButton.disabled = false;
+        });
+      return false;
     }
   });
 }
