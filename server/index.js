@@ -313,9 +313,11 @@ app.post('/api/v1/auth/login', asyncRoute(async (req, res) => {
 
   const { rows: [user] } = await pool.query(`
     SELECT u.id, u.email, u.role, u.password_hash, e.nip AS employee_id,
-      e.full_name AS name, e.avatar
+      e.full_name AS name, e.avatar, d.name AS department, p.title AS position
     FROM users u
     LEFT JOIN employees e ON e.id = u.employee_id
+    LEFT JOIN departments d ON d.id = e.department_id
+    LEFT JOIN positions p ON p.id = e.position_id
     WHERE LOWER(u.email) = $1 AND u.is_active = TRUE
   `, [email]);
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
@@ -354,7 +356,9 @@ app.post('/api/v1/auth/login', asyncRoute(async (req, res) => {
       role: user.role,
       name: user.name || user.email,
       avatar: user.avatar,
-      employeeId: user.employee_id
+      employeeId: user.employee_id,
+      department: user.department,
+      position: user.position
     },
     tokenExpiresIn: SESSION_TTL_SECONDS_VALUE
   }, 'Login berhasil');
@@ -630,18 +634,27 @@ app.post('/api/v1/payroll/generate', asyncRoute(async (req, res) => {
   let createdCount = 0;
   try {
     await client.query('BEGIN');
+    const { rows: [payrollSettings] } = await client.query(
+      "SELECT value FROM settings WHERE key = 'payrollRules'"
+    );
+    const payrollRules = payrollSettings?.value || {};
+    const taxRate = Number(payrollRules.taxRatePPh21) || 0;
+    const bpjsRate = (Number(payrollRules.bpjsKesehatanRate) || 0)
+      + (Number(payrollRules.bpjsKetenagakerjaanRate) || 0);
     const { rows: employees } = await client.query(`
-      SELECT e.id, e.nip, e.full_name, e.department_id, e.position_id
-      FROM employees e WHERE e.status <> 'Resigned'
+      SELECT e.id, e.nip, COALESCE(pos.base_salary, 0)::float8 AS base_salary
+      FROM employees e
+      LEFT JOIN positions pos ON pos.id = e.position_id
+      WHERE e.status <> 'Resigned'
       ORDER BY e.nip
     `);
-    for (const [index, employee] of employees.entries()) {
-      const base = 8000000 + index * 500000;
-      const transport = 600000;
-      const meal = 800000;
-      const overtime = 400000;
-      const tax = Math.round(base * 0.05);
-      const bpjs = Math.round(base * 0.03);
+    for (const employee of employees) {
+      const base = employee.base_salary;
+      const transport = 0;
+      const meal = 0;
+      const overtime = 0;
+      const tax = Math.round(base * taxRate / 100);
+      const bpjs = Math.round(base * bpjsRate / 100);
       const net = base + transport + meal + overtime - tax - bpjs;
       const externalId = `PAY-${period.replace(/\s+/g, '')}-${employee.nip}`;
       const result = await client.query(`
@@ -649,7 +662,7 @@ app.post('/api/v1/payroll/generate', asyncRoute(async (req, res) => {
           external_id, employee_id, period, base_salary, allowance_transport,
           allowance_meal, overtime, deduction_tax, deduction_bpjs, net_salary,
           status, paid_date
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Processed', CURRENT_DATE)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'Draft', NULL)
         ON CONFLICT (employee_id, period) DO NOTHING
       `, [externalId, employee.id, period, base, transport, meal, overtime, tax, bpjs, net]);
       createdCount += result.rowCount;

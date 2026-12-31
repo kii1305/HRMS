@@ -1,18 +1,7 @@
 /**
- * Reactive Data Store for HRMS Enterprise with Real Database Synchronization
- * Synchronizes with the PostgreSQL-backed API (/api/v1) and maintains local fallback
+ * Reactive data cache synchronized from the PostgreSQL-backed API (/api/v1)
  */
 import { api } from './services/api.js';
-import {
-  INITIAL_EMPLOYEES,
-  INITIAL_DEPARTMENTS,
-  INITIAL_POSITIONS,
-  INITIAL_ATTENDANCE,
-  INITIAL_LEAVES,
-  INITIAL_PAYROLL,
-  INITIAL_CLAIMS,
-  INITIAL_SETTINGS
-} from './utils/mock-data.js';
 
 const STORAGE_KEYS = {
   EMPLOYEES: 'hrms_employees',
@@ -32,33 +21,17 @@ class Store {
     this.isDbConnected = false;
     this.dbStatusText = 'Menghubungkan Database...';
     this.init();
-    this.syncWithDatabase();
+    this.ready = this.getCurrentUser() ? this.syncWithDatabase() : Promise.resolve();
   }
 
   init() {
-    if (!localStorage.getItem(STORAGE_KEYS.EMPLOYEES)) {
-      this.setLocal(STORAGE_KEYS.EMPLOYEES, INITIAL_EMPLOYEES);
+    for (const key of Object.values(STORAGE_KEYS)) {
+      if (key !== STORAGE_KEYS.CURRENT_USER) localStorage.removeItem(key);
     }
-    if (!localStorage.getItem(STORAGE_KEYS.DEPARTMENTS)) {
-      this.setLocal(STORAGE_KEYS.DEPARTMENTS, INITIAL_DEPARTMENTS);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.POSITIONS)) {
-      this.setLocal(STORAGE_KEYS.POSITIONS, INITIAL_POSITIONS);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) {
-      this.setLocal(STORAGE_KEYS.ATTENDANCE, INITIAL_ATTENDANCE);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.LEAVES)) {
-      this.setLocal(STORAGE_KEYS.LEAVES, INITIAL_LEAVES);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.PAYROLL)) {
-      this.setLocal(STORAGE_KEYS.PAYROLL, INITIAL_PAYROLL);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.CLAIMS)) {
-      this.setLocal(STORAGE_KEYS.CLAIMS, INITIAL_CLAIMS);
-    }
-    if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
-      this.setLocal(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
+
+    const currentUser = this.getCurrentUser();
+    if (currentUser?.authSource !== 'database') {
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
     }
   }
 
@@ -68,27 +41,34 @@ class Store {
   async syncWithDatabase() {
     try {
       const syncData = await api.syncAll();
-      if (syncData) {
-        if (syncData.employees?.length) this.setLocal(STORAGE_KEYS.EMPLOYEES, syncData.employees);
-        if (syncData.departments?.length) this.setLocal(STORAGE_KEYS.DEPARTMENTS, syncData.departments);
-        if (syncData.positions?.length) this.setLocal(STORAGE_KEYS.POSITIONS, syncData.positions);
-        if (syncData.attendance?.length) this.setLocal(STORAGE_KEYS.ATTENDANCE, syncData.attendance);
-        if (syncData.leaves?.length) this.setLocal(STORAGE_KEYS.LEAVES, syncData.leaves);
-        if (syncData.payroll?.length) this.setLocal(STORAGE_KEYS.PAYROLL, syncData.payroll);
-        if (syncData.claims?.length) this.setLocal(STORAGE_KEYS.CLAIMS, syncData.claims);
-        if (syncData.settings && Object.keys(syncData.settings).length) {
-          this.setLocal(STORAGE_KEYS.SETTINGS, syncData.settings);
-        }
-
-        this.isDbConnected = true;
-        this.dbStatusText = 'Database: PostgreSQL Terhubung (Live)';
-        this.emit('db_status', { connected: true, text: this.dbStatusText });
-        console.log('✅ Synchronized state with PostgreSQL database successfully.');
+      if (!syncData || typeof syncData !== 'object') {
+        throw new Error('Respons sinkronisasi database tidak valid.');
       }
+      const collections = {
+        [STORAGE_KEYS.EMPLOYEES]: syncData.employees,
+        [STORAGE_KEYS.DEPARTMENTS]: syncData.departments,
+        [STORAGE_KEYS.POSITIONS]: syncData.positions,
+        [STORAGE_KEYS.ATTENDANCE]: syncData.attendance,
+        [STORAGE_KEYS.LEAVES]: syncData.leaves,
+        [STORAGE_KEYS.PAYROLL]: syncData.payroll,
+        [STORAGE_KEYS.CLAIMS]: syncData.claims
+      };
+      for (const [key, records] of Object.entries(collections)) {
+        this.setLocal(key, Array.isArray(records) ? records : []);
+      }
+      this.setLocal(
+        STORAGE_KEYS.SETTINGS,
+        syncData.settings && typeof syncData.settings === 'object' ? syncData.settings : {}
+      );
+
+      this.isDbConnected = true;
+      this.dbStatusText = 'Database: PostgreSQL Terhubung (Live)';
+      this.emit('db_status', { connected: true, text: this.dbStatusText });
+      console.log('✅ Synchronized state with PostgreSQL database successfully.');
     } catch (err) {
-      console.warn('⚠️ Backend database unavailable; using LocalStorage fallback.', err.message);
+      console.error('Database synchronization failed:', err.message);
       this.isDbConnected = false;
-      this.dbStatusText = 'Mode Standalone (Offline DB)';
+      this.dbStatusText = 'Database tidak dapat dimuat';
       this.emit('db_status', { connected: false, text: this.dbStatusText });
     }
   }
@@ -341,50 +321,10 @@ class Store {
     return this.getPayroll().find(p => p.id === id);
   }
 
-  generatePayroll(period) {
-    const employees = this.getEmployees();
-    const payrollList = this.getPayroll();
-    
-    // Check if records for this period already exist
-    const newRecords = [];
-    employees.forEach((emp, i) => {
-      const existing = payrollList.find(p => p.employeeId === emp.id && p.period === period);
-      if (!existing) {
-        const base = 8000000 + (i * 500000);
-        const transport = 600000;
-        const meal = 800000;
-        const overtime = 400000;
-        const tax = Math.round(base * 0.05);
-        const bpjs = Math.round(base * 0.03);
-        const net = base + transport + meal + overtime - tax - bpjs;
-
-        newRecords.push({
-          id: `PAY-${period.replace(/\s+/g, '')}-${emp.id}`,
-          employeeId: emp.id,
-          name: emp.name,
-          department: emp.department,
-          position: emp.position,
-          period: period,
-          baseSalary: base,
-          allowanceTransport: transport,
-          allowanceMeal: meal,
-          overtime: overtime,
-          deductionTax: tax,
-          deductionBPJS: bpjs,
-          netSalary: net,
-          status: 'Processed',
-          paidDate: new Date().toISOString().split('T')[0]
-        });
-      }
-    });
-
-    const updated = [...newRecords, ...payrollList];
-    this.setLocal(STORAGE_KEYS.PAYROLL, updated);
-
-    // Persist asynchronously to the backend database
-    api.generatePayroll(period).catch(e => console.warn('DB async error:', e.message));
-
-    return newRecords.length;
+  async generatePayroll(period) {
+    const result = await api.generatePayroll(period);
+    await this.syncWithDatabase();
+    return result?.count || 0;
   }
 
   // ─── Claims ───
@@ -427,7 +367,7 @@ class Store {
 
   // ─── Settings ───
   getSettings() {
-    return this.get(STORAGE_KEYS.SETTINGS) || INITIAL_SETTINGS;
+    return this.get(STORAGE_KEYS.SETTINGS) || {};
   }
 
   updateSettings(newSettings) {

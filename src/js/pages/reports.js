@@ -9,6 +9,27 @@ import { icon } from '../utils/icons.js';
 export function renderReportsPage() {
   const departments = store.getDepartments();
   const attendance = store.getAttendance();
+  const employees = store.getEmployees();
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const monthName = new Intl.DateTimeFormat('id-ID', { month: 'long' }).format(now);
+  const quarter = Math.floor(now.getMonth() / 3) + 1;
+  const onTimeCount = attendance.filter(record => record.status === 'Hadir').length;
+  const lateCount = attendance.filter(record => record.status === 'Terlambat').length;
+  const leaveCount = attendance.filter(record => ['Izin', 'Cuti'].includes(record.status)).length;
+  const absentCount = attendance.filter(record => record.status === 'Alpha').length;
+  const departmentByEmployeeId = new Map(employees.map(employee => [employee.id, employee.department]));
+  const departmentAttendance = departments.map(department => {
+    const records = attendance.filter(record =>
+      (record.department || departmentByEmployeeId.get(record.employeeId)) === department.name
+    );
+    const onTime = records.filter(record => record.status === 'Hadir').length;
+    return {
+      name: department.name,
+      count: records.length,
+      score: records.length ? Math.round((onTime / records.length) * 100) : null
+    };
+  });
 
   return `
     <div class="reports-page animate-fade-in">
@@ -36,9 +57,9 @@ export function renderReportsPage() {
             <select id="report-period-select" class="form-control">
               <option value="today">Hari Ini</option>
               <option value="week">Minggu Ini</option>
-              <option value="month" selected>Bulan Ini (Oktober 2026)</option>
-              <option value="quarter">Kuartal III 2026</option>
-              <option value="year">Tahun 2026 Penuh</option>
+              <option value="month" selected>Bulan Ini (${monthName} ${currentYear})</option>
+              <option value="quarter">Kuartal ${quarter} ${currentYear}</option>
+              <option value="year">Tahun ${currentYear} Penuh</option>
             </select>
           </div>
 
@@ -72,8 +93,8 @@ export function renderReportsPage() {
         <div class="stat-card">
           <div class="stat-info">
             <span class="stat-label">Total Kehadiran</span>
-            <div class="stat-value">114</div>
-            <span class="stat-trend up">92.4% target</span>
+            <div class="stat-value">${attendance.length}</div>
+            <span class="stat-trend neutral">Catatan di database</span>
           </div>
           <div class="stat-icon primary">${icon('users', { size: 22 })}</div>
         </div>
@@ -81,8 +102,8 @@ export function renderReportsPage() {
         <div class="stat-card">
           <div class="stat-info">
             <span class="stat-label">Tepat Waktu</span>
-            <div class="stat-value text-success">106</div>
-            <span class="stat-trend up">Tingkat disiplin prima</span>
+            <div class="stat-value text-success">${onTimeCount}</div>
+            <span class="stat-trend neutral">Status hadir</span>
           </div>
           <div class="stat-icon success">${icon('userCheck', { size: 22 })}</div>
         </div>
@@ -90,8 +111,8 @@ export function renderReportsPage() {
         <div class="stat-card">
           <div class="stat-info">
             <span class="stat-label">Terlambat</span>
-            <div class="stat-value text-warning">8</div>
-            <span class="stat-trend down">Rata-rata 11 menit</span>
+            <div class="stat-value text-warning">${lateCount}</div>
+            <span class="stat-trend neutral">Status terlambat</span>
           </div>
           <div class="stat-icon warning">${icon('clock', { size: 22 })}</div>
         </div>
@@ -99,8 +120,8 @@ export function renderReportsPage() {
         <div class="stat-card">
           <div class="stat-info">
             <span class="stat-label">Izin / Cuti</span>
-            <div class="stat-value text-info">4</div>
-            <span class="stat-trend neutral">Resmi tercatat</span>
+            <div class="stat-value text-info">${leaveCount}</div>
+            <span class="stat-trend neutral">Status izin/cuti</span>
           </div>
           <div class="stat-icon info">${icon('calendar', { size: 22 })}</div>
         </div>
@@ -108,8 +129,8 @@ export function renderReportsPage() {
         <div class="stat-card">
           <div class="stat-info">
             <span class="stat-label">Alpha</span>
-            <div class="stat-value text-danger">2</div>
-            <span class="stat-trend down">Perlu investigasi</span>
+            <div class="stat-value text-danger">${absentCount}</div>
+            <span class="stat-trend neutral">Status alpha</span>
           </div>
           <div class="stat-icon danger">${icon('alertCircle', { size: 22 })}</div>
         </div>
@@ -125,7 +146,9 @@ export function renderReportsPage() {
             </div>
           </div>
           <div class="chart-canvas-container">
-            <canvas id="report-line-canvas"></canvas>
+            ${attendance.length
+              ? '<canvas id="report-line-canvas"></canvas>'
+              : '<div class="text-muted" style="text-align:center;padding:48px 16px;">Belum ada data presensi di database.</div>'}
           </div>
         </div>
 
@@ -137,20 +160,19 @@ export function renderReportsPage() {
             </div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 14px;">
-            ${departments.map((d, i) => {
-              const score = [98, 96, 95, 93, 91, 89][i % 6];
+            ${departmentAttendance.length ? departmentAttendance.map(({ name, count, score }) => {
               return `
                 <div>
                   <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
-                    <strong style="color: var(--text-main);">${d.name}</strong>
-                    <span style="font-weight: 700; color: ${score >= 95 ? 'var(--success-700)' : 'var(--warning-700)'};">${score}%</span>
+                    <strong style="color: var(--text-main);">${name}</strong>
+                    <span style="font-weight: 700; color: ${score === null ? 'var(--text-muted)' : score >= 95 ? 'var(--success-700)' : 'var(--warning-700)'};">${score === null ? 'Belum ada data' : `${score}% (${count} catatan)`}</span>
                   </div>
-                  <div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: var(--radius-full); overflow: hidden;">
+                  ${score === null ? '' : `<div style="width: 100%; height: 6px; background: var(--gray-200); border-radius: var(--radius-full); overflow: hidden;">
                     <div style="width: ${score}%; height: 100%; background: ${score >= 95 ? 'var(--success-500)' : 'var(--warning-500)'}; border-radius: var(--radius-full);"></div>
-                  </div>
+                  </div>`}
                 </div>
               `;
-            }).join('')}
+            }).join('') : '<div class="text-muted">Belum ada data departemen di database.</div>'}
           </div>
         </div>
       </div>
@@ -176,15 +198,15 @@ export function renderReportsPage() {
               </tr>
             </thead>
             <tbody>
-              ${attendance.map(a => `
+              ${attendance.length ? attendance.map(a => `
                 <tr>
                   <td style="font-family: monospace; font-weight: 600;">${a.employeeId}</td>
                   <td style="font-weight: 600;">${a.name}</td>
-                  <td><span class="badge badge-neutral">${a.department || 'Operations'}</span></td>
+                  <td><span class="badge badge-neutral">${a.department || departmentByEmployeeId.get(a.employeeId) || '—'}</span></td>
                   <td>${formatDate(a.date)}</td>
                   <td><strong style="color: var(--primary-700); font-family: monospace;">${a.checkIn || a.clockIn || '--:--'}</strong></td>
                   <td><strong style="font-family: monospace;">${a.checkOut || a.clockOut || '--:--'}</strong></td>
-                  <td style="font-size: 12px; color: var(--text-muted);">${a.status === 'Terlambat' ? '18 min' : 'Tepat Waktu'}</td>
+                  <td style="font-size: 12px; color: var(--text-muted);">${a.status === 'Terlambat' ? 'Terlambat' : '—'}</td>
                   <td>
                     <span class="badge ${a.status === 'Hadir' ? 'badge-success' : a.status === 'Terlambat' ? 'badge-warning' : 'badge-danger'}">
                       <span class="badge-dot"></span>
@@ -192,7 +214,7 @@ export function renderReportsPage() {
                     </span>
                   </td>
                 </tr>
-              `).join('')}
+              `).join('') : '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data presensi di database.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -204,15 +226,21 @@ export function renderReportsPage() {
 export function initReportsPage() {
   const canvas = document.getElementById('report-line-canvas');
   if (canvas) {
+    const byDate = new Map();
+    store.getAttendance().forEach(record => {
+      if (!record.date) return;
+      byDate.set(record.date, (byDate.get(record.date) || 0) + 1);
+    });
+    const entries = [...byDate.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-30);
     const ctx = canvas.getContext('2d');
     new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ['01 Okt', '02 Okt', '03 Okt', '04 Okt', '05 Okt', '06 Okt', '07 Okt', '08 Okt', '09 Okt', '10 Okt'],
+        labels: entries.map(([date]) => formatDate(date)),
         datasets: [
           {
-            label: 'Kehadiran (%)',
-            data: [94, 96, 95, 93, 98, 97, 95, 94, 96, 95],
+            label: 'Catatan presensi',
+            data: entries.map(([, count]) => count),
             borderColor: '#2563eb',
             backgroundColor: 'rgba(37, 99, 235, 0.1)',
             fill: true,
@@ -228,9 +256,8 @@ export function initReportsPage() {
         maintainAspectRatio: false,
         scales: {
           y: {
-            min: 80,
-            max: 100,
-            ticks: { callback: (v) => v + '%' },
+            beginAtZero: true,
+            ticks: { precision: 0 },
             grid: { color: 'rgba(226, 232, 240, 0.6)' }
           },
           x: { grid: { display: false } }

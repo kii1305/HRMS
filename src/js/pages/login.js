@@ -20,26 +20,10 @@ export function renderLoginPage() {
           <p style="font-size: 13px; color: var(--text-muted);">PT LVD Induction Indonesia</p>
         </div>
 
-        <!-- Quick Demo Switcher Banner -->
-        <div style="background: var(--primary-50); border: 1px solid var(--primary-200); border-radius: var(--radius-md); padding: 12px; margin-bottom: 22px;">
-          <div style="font-size: 11px; font-weight: 700; color: var(--primary-700); text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-            ${icon('shield', { size: 14 })}
-            <span>Akses Cepat Demo Pengguna:</span>
-          </div>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-sm btn-primary" id="quick-login-admin" style="flex: 1; font-size: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              ${icon('shield', { size: 14 })} HR Admin
-            </button>
-            <button type="button" class="btn btn-sm btn-secondary" id="quick-login-emp" style="flex: 1; font-size: 12px; padding: 6px 10px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-              ${icon('smartphone', { size: 14 })} Karyawan
-            </button>
-          </div>
-        </div>
-
         <form id="login-form">
           <div class="form-group">
             <label class="form-label" for="login-email">Email / NIP</label>
-            <input type="text" id="login-email" class="form-control" placeholder="demo-user@example.invalid atau EMP-001" required />
+            <input type="text" id="login-email" class="form-control" placeholder="Email atau NIP terdaftar" required />
           </div>
 
           <div class="form-group" style="position: relative;">
@@ -80,8 +64,6 @@ export function initLoginPage() {
   const passwordInput = document.getElementById('login-password');
   const togglePass = document.getElementById('toggle-password');
   const forgotBtn = document.getElementById('btn-forgot-password');
-  const quickAdmin = document.getElementById('quick-login-admin');
-  const quickEmp = document.getElementById('quick-login-emp');
 
   if (togglePass && passwordInput) {
     togglePass.addEventListener('click', () => {
@@ -93,39 +75,7 @@ export function initLoginPage() {
 
   if (forgotBtn) {
     forgotBtn.addEventListener('click', () => {
-      showToast('Silakan hubungi IT Department di support@example.invalid', 'info', 5000);
-    });
-  }
-
-  if (quickAdmin) {
-    quickAdmin.addEventListener('click', () => {
-      store.setCurrentUser({
-        id: 'EMP-002',
-        name: 'Demo Employee 002',
-        email: 'admin@example.invalid',
-        role: 'admin',
-        title: 'HR Manager',
-        department: 'Human Resources & GA',
-        avatar: 'SR'
-      });
-      showToast('Login berhasil sebagai HR Admin', 'success');
-      window.location.hash = '#/dashboard';
-    });
-  }
-
-  if (quickEmp) {
-    quickEmp.addEventListener('click', () => {
-      store.setCurrentUser({
-        id: 'EMP-001',
-        name: 'Demo Employee 001',
-        email: 'employee@example.invalid',
-        role: 'employee',
-        title: 'Fullstack Developer',
-        department: 'Information Technology',
-        avatar: 'AP'
-      });
-      showToast('Login berhasil sebagai Karyawan (Mobile Mode)', 'success');
-      window.location.hash = '#/m-home';
+      showToast('Hubungi administrator HR untuk mengatur ulang kata sandi.', 'info', 5000);
     });
   }
 
@@ -146,13 +96,16 @@ export function initLoginPage() {
         if (authData && authData.user) {
           store.setCurrentUser({
             id: authData.user.employeeId || authData.user.id,
-            name: authData.user.name,
+            employeeId: authData.user.employeeId,
+            name: authData.user.name || authData.user.email,
             email: authData.user.email,
             role: authData.user.role,
-            title: authData.user.role === 'admin' ? 'HR Administrator' : 'Staf Karyawan',
-            department: 'PT LVD Induction',
-            avatar: authData.user.avatar || 'US'
+            title: authData.user.position || authData.user.role,
+            department: authData.user.department || '',
+            avatar: authData.user.avatar || authData.user.email.slice(0, 2).toUpperCase(),
+            authSource: 'database'
           });
+          await store.syncWithDatabase();
           showToast(`Selamat datang, ${authData.user.name}!`, 'success');
           if (authData.user.role === 'admin') {
             window.location.hash = '#/dashboard';

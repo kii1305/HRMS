@@ -7,8 +7,8 @@ import { showToast } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 
 export function renderMobileClaimsPage() {
-  const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001' };
-  const claims = store.getClaims().filter(c => c.employeeId === user.id || c.name === user.name);
+  const user = store.getCurrentUser() || {};
+  const claims = store.getClaims().filter(c => c.employeeId === user.employeeId);
 
   return `
     <div class="mobile-app-container animate-fade-in">
@@ -49,16 +49,6 @@ export function renderMobileClaimsPage() {
             <div class="form-group">
               <label class="form-label">Keterangan / Keperluan</label>
               <textarea id="m-claim-desc" class="form-control" rows="2" placeholder="Uraikan keperluan dinas..." required></textarea>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Foto Struk / Bukti Pembayaran</label>
-              <div class="file-upload-zone" onclick="alert('Simulasi upload foto struk pengeluaran')" style="padding: 14px; text-align: center; border: 2px dashed var(--border-color); border-radius: var(--radius-md); cursor: pointer;">
-                <div style="color: var(--primary-600); margin-bottom: 4px;">
-                  ${icon('camera', { size: 22 })}
-                </div>
-                <div style="font-size: 12px; color: var(--text-muted);">Ketuk untuk mengambil foto struk</div>
-              </div>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;">
@@ -104,20 +94,24 @@ export function initMobileClaimsPage() {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001' };
+      const user = store.getCurrentUser() || {};
+      if (!user.employeeId) {
+        showToast('Akun belum terhubung ke data karyawan.', 'error');
+        return;
+      }
       const category = document.getElementById('m-claim-cat').value;
       const amount = Number(document.getElementById('m-claim-amount').value);
       const date = document.getElementById('m-claim-date').value;
       const description = document.getElementById('m-claim-desc').value.trim();
 
       store.addClaim({
-        employeeId: user.id || 'EMP-001',
+        employeeId: user.employeeId,
         name: user.name,
         category,
         amount,
         date,
         description,
-        receipt: 'struk_mobile_upload.jpg'
+        receipt: null
       });
 
       showToast('Klaim Anda telah disimpan ke database untuk diverifikasi HR!', 'success');

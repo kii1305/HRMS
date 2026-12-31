@@ -9,7 +9,7 @@ let activeSettingTab = 'profile';
 
 export function renderSettingsPage() {
   const settings = store.getSettings();
-  const currentUser = store.getCurrentUser() || { name: 'Demo Employee 008', email: 'employee008@example.invalid' };
+  const currentUser = store.getCurrentUser() || {};
 
   return `
     <div class="settings-page animate-fade-in">
@@ -42,7 +42,7 @@ export function renderSettingsPage() {
 
             <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
               <div style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-600), var(--info-600)); color: #fff; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
-                ${currentUser.avatar || 'AR'}
+                ${currentUser.avatar || currentUser.name?.slice(0, 2).toUpperCase() || 'HR'}
               </div>
               <div>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="alert('Fitur ganti foto avatar profil')">
@@ -55,7 +55,7 @@ export function renderSettingsPage() {
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Nama Administrator</label>
-                <input type="text" id="setting-admin-name" class="form-control" value="${currentUser.name}" required />
+                <input type="text" id="setting-admin-name" class="form-control" value="${currentUser.name || ''}" required />
               </div>
               <div class="form-group">
                 <label class="form-label">Email Administrator</label>
@@ -70,7 +70,7 @@ export function renderSettingsPage() {
               </div>
               <div class="form-group">
                 <label class="form-label">Unit Departemen</label>
-                <input type="text" class="form-control" value="Human Resources &amp; General Affairs" disabled style="background: var(--gray-100);" />
+                <input type="text" class="form-control" value="${currentUser.department || ''}" disabled style="background: var(--gray-100);" />
               </div>
             </div>
 
@@ -88,27 +88,27 @@ export function renderSettingsPage() {
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">Hari Kerja Resmi</label>
-                <input type="text" id="setting-work-days" class="form-control" value="${settings.workingHours?.workDays || 'Senin - Jumat'}" required />
+                <input type="text" id="setting-work-days" class="form-control" value="${settings.workingHours?.workDays || ''}" required />
               </div>
               <div class="form-group">
                 <label class="form-label">Toleransi Keterlambatan (Menit)</label>
-                <input type="number" id="setting-late-tol" class="form-control" value="${settings.workingHours?.lateToleranceMinutes || 15}" required />
+                <input type="number" id="setting-late-tol" class="form-control" value="${settings.workingHours?.lateToleranceMinutes ?? ''}" required />
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label">Jadwal Shift Pagi (General Office &amp; Plant A)</label>
-              <input type="text" id="setting-shift-1" class="form-control" value="${settings.workingHours?.shiftMorning || '08:00 - 17:00 WIB'}" required />
+              <input type="text" id="setting-shift-1" class="form-control" value="${settings.workingHours?.shiftMorning || ''}" required />
             </div>
 
             <div class="form-group">
               <label class="form-label">Jadwal Shift Sore (Plant Operations B)</label>
-              <input type="text" id="setting-shift-2" class="form-control" value="${settings.workingHours?.shiftEvening || '16:00 - 00:00 WIB'}" required />
+              <input type="text" id="setting-shift-2" class="form-control" value="${settings.workingHours?.shiftEvening || ''}" required />
             </div>
 
             <div class="form-group">
               <label class="form-label">Jadwal Shift Malam (Maintenance LVD Induction Machine)</label>
-              <input type="text" id="setting-shift-3" class="form-control" value="${settings.workingHours?.shiftNight || '00:00 - 08:00 WIB'}" required />
+              <input type="text" id="setting-shift-3" class="form-control" value="${settings.workingHours?.shiftNight || ''}" required />
             </div>
 
             <div style="display: flex; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border-color); margin-top: 24px;">
@@ -125,22 +125,22 @@ export function renderSettingsPage() {
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">PPh 21 Tarif Efektif (%)</label>
-                <input type="number" id="setting-tax-rate" class="form-control" value="${settings.payrollRules?.taxRatePPh21 || 5}" step="0.5" required />
+                <input type="number" id="setting-tax-rate" class="form-control" value="${settings.payrollRules?.taxRatePPh21 ?? ''}" step="0.5" required />
               </div>
               <div class="form-group">
                 <label class="form-label">Upah Lembur per Jam (IDR)</label>
-                <input type="number" id="setting-overtime-rate" class="form-control" value="${settings.payrollRules?.overtimeRatePerHour || 55000}" required />
+                <input type="number" id="setting-overtime-rate" class="form-control" value="${settings.payrollRules?.overtimeRatePerHour ?? ''}" required />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group">
                 <label class="form-label">BPJS Kesehatan Iuran Karyawan (%)</label>
-                <input type="number" id="setting-bpjs-kes" class="form-control" value="${settings.payrollRules?.bpjsKesehatanRate || 1}" step="0.1" required />
+                <input type="number" id="setting-bpjs-kes" class="form-control" value="${settings.payrollRules?.bpjsKesehatanRate ?? ''}" step="0.1" required />
               </div>
               <div class="form-group">
                 <label class="form-label">BPJS Ketenagakerjaan JHT (%)</label>
-                <input type="number" id="setting-bpjs-tk" class="form-control" value="${settings.payrollRules?.bpjsKetenagakerjaanRate || 2}" step="0.1" required />
+                <input type="number" id="setting-bpjs-tk" class="form-control" value="${settings.payrollRules?.bpjsKetenagakerjaanRate ?? ''}" step="0.1" required />
               </div>
             </div>
 

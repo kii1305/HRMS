@@ -48,7 +48,7 @@ export function validateForm(fields, values) {
       continue;
     }
     if (rules.email && val && !isValidEmail(val)) {
-      errors[key] = rules.emailMsg || 'Format email tidak valid (contoh: demo-user@example.invalid)';
+      errors[key] = rules.emailMsg || 'Format email tidak valid';
       continue;
     }
     if (rules.phone && val && !isValidPhone(val)) {

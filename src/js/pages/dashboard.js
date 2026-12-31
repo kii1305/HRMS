@@ -12,10 +12,13 @@ export function renderDashboardPage() {
   const departments = store.getDepartments();
   const attendance = store.getAttendance();
   const leaves = store.getLeaves();
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const attendanceToday = attendance.filter(record => record.date === todayKey);
 
   const totalEmployees = employees.length;
   const activeEmployees = employees.filter(e => e.status !== 'Resigned').length;
-  const presentToday = attendance.filter(a => a.status === 'Hadir' || a.status === 'Terlambat').length;
+  const presentToday = attendanceToday.filter(a => a.status === 'Hadir' || a.status === 'Terlambat').length;
   const pendingLeaves = leaves.filter(l => l.status === 'Pending');
 
   // Recent 5 employees
@@ -31,7 +34,7 @@ export function renderDashboardPage() {
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
           <div class="badge badge-neutral" style="font-size: 13px; padding: 6px 14px;">
-            ${icon('calendar', { size: 14, style: 'margin-right: 4px;' })} Oktober 2026
+            ${icon('calendar', { size: 14, style: 'margin-right: 4px;' })} ${new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(now)}
           </div>
           <button class="btn btn-primary" id="dashboard-export-btn">
             ${icon('download', { size: 15 })} Unduh Laporan Ringkas
@@ -45,9 +48,8 @@ export function renderDashboardPage() {
           <div class="stat-info">
             <span class="stat-label">Total Karyawan</span>
             <div class="stat-value">${totalEmployees}</div>
-            <div class="stat-trend up">
-              <span>↑ +4.2%</span>
-              <span class="text-muted">vs bulan lalu</span>
+            <div class="stat-trend neutral">
+              <span class="text-muted">Sumber: database</span>
             </div>
           </div>
           <div class="stat-icon primary">${icon('users', { size: 24 })}</div>
@@ -57,9 +59,8 @@ export function renderDashboardPage() {
           <div class="stat-info">
             <span class="stat-label">Karyawan Aktif</span>
             <div class="stat-value">${activeEmployees}</div>
-            <div class="stat-trend up">
-              <span>↑ +2.8%</span>
-              <span class="text-muted">stabilitas 98%</span>
+            <div class="stat-trend neutral">
+              <span class="text-muted">Sumber: database</span>
             </div>
           </div>
           <div class="stat-icon success">${icon('userCheck', { size: 24 })}</div>
@@ -69,7 +70,7 @@ export function renderDashboardPage() {
           <div class="stat-info">
             <span class="stat-label">Kehadiran Hari Ini</span>
             <div class="stat-value">${presentToday}/${totalEmployees}</div>
-            <div class="stat-trend up">
+            <div class="stat-trend neutral">
               <span style="display: inline-flex; align-items: center; gap: 4px;">
                 <span class="badge-dot" style="background:#10b981;"></span>
                 ${formatPercent(presentToday / (totalEmployees || 1), 0)}
@@ -99,13 +100,15 @@ export function renderDashboardPage() {
         <div class="card" style="grid-column: span 2;">
           <div class="card-header">
             <div>
-              <h3 class="card-title">Tren Kedisiplinan & Kehadiran (2026)</h3>
-              <p class="card-desc">Persentase kehadiran tepat waktu vs keterlambatan bulanan</p>
+              <h3 class="card-title">Tren Kedisiplinan & Kehadiran</h3>
+              <p class="card-desc">Ringkasan berdasarkan catatan presensi database</p>
             </div>
             <a href="#/attendance" class="btn btn-secondary btn-sm">Lihat Detail &rarr;</a>
           </div>
           <div class="chart-canvas-container">
-            <canvas id="attendance-trend-canvas"></canvas>
+            ${attendance.length
+              ? '<canvas id="attendance-trend-canvas"></canvas>'
+              : '<div class="text-muted" style="text-align:center;padding:48px 16px;">Belum ada data presensi di database.</div>'}
           </div>
         </div>
 
@@ -117,7 +120,9 @@ export function renderDashboardPage() {
             </div>
           </div>
           <div class="chart-canvas-container" style="height: 250px;">
-            <canvas id="department-donut-canvas"></canvas>
+            ${departments.some(department => Number(department.employeeCount) > 0)
+              ? '<canvas id="department-donut-canvas"></canvas>'
+              : '<div class="text-muted" style="text-align:center;padding:48px 16px;">Belum ada data karyawan per departemen di database.</div>'}
           </div>
         </div>
       </div>
@@ -145,7 +150,7 @@ export function renderDashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                ${recentEmployees.map(emp => `
+                ${recentEmployees.length ? recentEmployees.map(emp => `
                   <tr>
                     <td>
                       <div class="person-cell">
@@ -170,7 +175,9 @@ export function renderDashboardPage() {
                       </a>
                     </td>
                   </tr>
-                `).join('')}
+                `).join('') : `
+                  <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data karyawan di database.</td></tr>
+                `}
               </tbody>
             </table>
           </div>
@@ -181,12 +188,12 @@ export function renderDashboardPage() {
           <div class="card-header">
             <div>
               <h3 class="card-title">Presensi Real-time</h3>
-              <p class="card-desc">Log presensi Face ID CNN hari ini</p>
+              <p class="card-desc">Catatan presensi hari ini</p>
             </div>
-            <span class="badge badge-success text-xs">LIVE</span>
+            <span class="badge badge-neutral text-xs">Hari ini</span>
           </div>
           <div class="live-stream-list">
-            ${attendance.slice(0, 5).map(att => `
+            ${attendanceToday.length ? attendanceToday.slice(0, 5).map(att => `
               <div class="stream-item">
                 <div style="display: flex; align-items: center; gap: 10px;">
                   <span class="status-indicator ${att.status === 'Hadir' ? 'present' : att.status === 'Terlambat' ? 'late' : 'absent'}">
@@ -199,7 +206,7 @@ export function renderDashboardPage() {
                 </div>
                 <div class="stream-time">${att.checkIn || att.clockIn || '08:00'}</div>
               </div>
-            `).join('')}
+            `).join('') : '<div class="text-muted" style="text-align:center;padding:24px 8px;">Belum ada presensi hari ini.</div>'}
           </div>
         </div>
       </div>
@@ -260,7 +267,7 @@ export function renderDashboardPage() {
 }
 
 export function initDashboardPage() {
-  createAttendanceTrendChart('attendance-trend-canvas');
+  createAttendanceTrendChart('attendance-trend-canvas', store.getAttendance());
   createDepartmentDonutChart('department-donut-canvas', store.getDepartments());
 
   const exportBtn = document.getElementById('dashboard-export-btn');

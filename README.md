@@ -12,7 +12,7 @@ Struktur project ini dibuat untuk kebutuhan tugas PW2.
 
 Commit `package.json` dan `package-lock.json`, seluruh source (`src/`, `server/`, `pages/`, `assets/`, `public/`), serta dokumentasi. Jangan commit `node_modules/`, `dist/`, file `.env`, atau database lokal di `server/data/`; semuanya sudah dicakup oleh `.gitignore`.
 
-Data contoh di source sudah diganti dengan identitas dan kontak sintetis. Jangan unggah file database SQLite lokal atau masukkan data karyawan sungguhan ke repository publik.
+Data karyawan, kehadiran, cuti, payroll, dan klaim hanya dimuat dari PostgreSQL. Database baru akan tetap kosong sampai data dimasukkan melalui aplikasi. Jangan unggah file database SQLite lokal atau masukkan data karyawan sungguhan ke repository publik.
 
 ## Supabase PostgreSQL
 
@@ -23,15 +23,14 @@ Jalankan dari folder `HRMS`:
 ```powershell
 npm install
 npm run db:migrate
-npm run db:seed-demo
 npm run dev
 ```
 
-`db:seed-demo` opsional dan hanya mengisi data sintetis. Lewati jika ingin database kosong. Untuk membuat admin, atur `HRMS_ADMIN_EMAIL` dan `HRMS_ADMIN_PASSWORD`, lalu jalankan `npm run db:create-admin`. Password disimpan sebagai bcrypt hash.
+Untuk membuat admin, atur `HRMS_ADMIN_EMAIL` dan `HRMS_ADMIN_PASSWORD`, lalu jalankan `npm run db:create-admin`. Password disimpan sebagai bcrypt hash.
 
 ## Deploy ke Vercel
 
-Atur folder `HRMS` sebagai **Root Directory**. `vercel.json` membangun frontend Vite dan memakai Express serverless function `api/[...path].js` untuk route `/api/*`.
+Atur folder `HRMS` sebagai **Root Directory**. `vercel.json` membangun frontend Vite dan mengarahkan route `/api/*` ke Express serverless function `api/index.js`.
 
 Di **Vercel → Project → Settings → Environment Variables**, tambahkan:
 

@@ -6,9 +6,8 @@ import { formatRupiah } from '../../utils/format.js';
 import { icon } from '../../utils/icons.js';
 
 export function renderMobilePayslipPage() {
-  const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001' };
-  const payrollList = store.getPayroll();
-  const myPayroll = payrollList.find(p => p.employeeId === user.id || p.name === user.name) || payrollList[0];
+  const user = store.getCurrentUser() || {};
+  const myPayroll = store.getPayroll().find(p => p.employeeId === user.employeeId);
 
   return `
     <div class="mobile-app-container animate-fade-in">
@@ -26,22 +25,16 @@ export function renderMobilePayslipPage() {
       </header>
 
       <div class="mobile-body">
-        <!-- Month Selector -->
-        <div style="display: flex; gap: 10px;">
-          <select class="form-control" style="font-size: 13px; height: 38px;">
-            <option selected>September 2026</option>
-            <option>Agustus 2026</option>
-            <option>Juli 2026</option>
-          </select>
-        </div>
-
-        <!-- Payslip Card -->
-        <div class="card" style="padding: 20px;">
+        ${!myPayroll ? `
+          <div class="card" style="padding: 24px; text-align: center; color: var(--text-muted);">
+            Belum ada data payroll untuk akun ini di database.
+          </div>
+        ` : `<div class="card" style="padding: 20px;">
           <div style="text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 16px;">
             <div style="font-size: 11px; font-weight: 700; color: var(--primary-700); text-transform: uppercase;">PT LVD Induction Indonesia</div>
             <h2 style="font-size: 18px; color: var(--text-main); margin: 2px 0;">SLIP GAJI KARYAWAN</h2>
-            <span class="badge badge-success text-xs" style="margin-top: 6px;">
-              ${icon('check', { size: 12 })} Sudah Ditransfer
+            <span class="badge ${myPayroll.status === 'Paid' ? 'badge-success' : 'badge-neutral'} text-xs" style="margin-top: 6px;">
+              ${myPayroll.status}
             </span>
           </div>
 
@@ -96,7 +89,7 @@ export function renderMobilePayslipPage() {
               <span>Cetak / Simpan PDF</span>
             </button>
           </div>
-        </div>
+        </div>`}
       </div>
     </div>
   `;

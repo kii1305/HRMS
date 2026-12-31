@@ -11,15 +11,14 @@ The application database is PostgreSQL 15+ hosted by Supabase. The executable sc
    ```powershell
    npm install
    npm run db:migrate
-   npm run db:seed-demo
    ```
 
-   `db:seed-demo` is optional and inserts only the anonymized sample data. Skip it for an empty database.
+   The migration creates an empty application schema; employee and HR records are added through the application.
 
 4. Optionally create an administrator using secrets supplied through environment variables:
 
    ```powershell
-   $env:HRMS_ADMIN_EMAIL = "admin@example.invalid"
+   $env:HRMS_ADMIN_EMAIL = "admin@your-domain.com"
    $env:HRMS_ADMIN_PASSWORD = "<use-a-unique-password-of-at-least-12-characters>"
    npm run db:create-admin
    ```

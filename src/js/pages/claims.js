@@ -64,7 +64,7 @@ export function renderClaimsPage() {
           <div class="stat-info">
             <span class="stat-label">Total Dana Dicairkan</span>
             <div class="stat-value text-primary" style="font-size: 22px;">${formatRupiah(totalApprovedAmount)}</div>
-            <span class="stat-trend neutral">Bulan September 2026</span>
+            <span class="stat-trend neutral">Semua periode</span>
           </div>
           <div class="stat-icon info">${icon('creditCard', { size: 24 })}</div>
         </div>

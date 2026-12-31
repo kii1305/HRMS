@@ -8,7 +8,9 @@ import { icon } from '../../utils/icons.js';
 let timerInterval = null;
 
 export function renderMobileHomePage() {
-  const user = store.getCurrentUser() || { name: 'Demo Employee 001', title: 'Fullstack Developer', department: 'Information Technology' };
+  const user = store.getCurrentUser() || {};
+  const settings = store.getSettings();
+  const workingHours = settings.workingHours || {};
 
   return `
     <div class="mobile-app-container animate-fade-in">
@@ -31,8 +33,8 @@ export function renderMobileHomePage() {
         <div class="mobile-greeting-card">
           <div class="greeting-text">
             <span style="font-size: 12px; color: var(--primary-300); font-weight: 600; text-transform: uppercase;">Selamat Datang,</span>
-            <h2>${user.name}</h2>
-            <p>${user.title || 'Staff Operasional'} &bull; ${user.department || 'PT LVD'}</p>
+            <h2>${user.name || user.email || ''}</h2>
+            <p>${user.title || user.role || ''}${user.department ? ` &bull; ${user.department}` : ''}</p>
           </div>
           <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-500), var(--info-500)); color: #fff; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
             ${user.avatar || 'AP'}
@@ -48,13 +50,13 @@ export function renderMobileHomePage() {
             <div style="color: #fff; margin-bottom: 2px;">
               ${icon('camera', { size: 28 })}
             </div>
-            <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">ABSEN MASUK</strong>
-            <span style="font-size: 10px; opacity: 0.9;">Face Recognition CNN</span>
+            <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">BUKA HALAMAN PRESENSI</strong>
+            <span style="font-size: 10px; opacity: 0.9;">Buka halaman presensi</span>
           </a>
 
           <div class="punch-location-info" style="display: flex; align-items: center; justify-content: center; gap: 6px;">
             <span style="color: var(--primary-600);">${icon('mapPin', { size: 14 })}</span>
-            <span>Lokasi: <strong>Lokasi kerja contoh</strong> (Radius 120m)</span>
+            <span>${settings.companyAddress || 'Lokasi kerja belum diatur di database.'}</span>
           </div>
         </div>
 
@@ -90,16 +92,16 @@ export function renderMobileHomePage() {
         <div class="card" style="padding: 18px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
             <strong style="font-size: 14px; color: var(--text-main);">Jadwal Shift Minggu Ini</strong>
-            <span class="badge badge-success text-xs">Shift Pagi</span>
+            <span class="badge badge-neutral text-xs">${workingHours.workDays || 'Jadwal belum diatur'}</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
             <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border-color);">
               <span style="color: var(--text-muted);">Senin - Jumat</span>
-              <strong style="color: var(--text-main);">08:00 - 17:00 WIB</strong>
+              <strong style="color: var(--text-main);">${workingHours.shiftMorning || 'Belum diatur'}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; padding: 6px 0;">
-              <span style="color: var(--text-muted);">Sabtu - Minggu</span>
-              <strong style="color: var(--success-700);">Libur Reguler (Off)</strong>
+              <span style="color: var(--text-muted);">Shift sore / malam</span>
+              <strong style="color: var(--text-main);">${workingHours.shiftEvening || workingHours.shiftNight || 'Belum diatur'}</strong>
             </div>
           </div>
         </div>

@@ -8,9 +8,17 @@ import { showModal, showConfirmModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { icon } from '../utils/icons.js';
 
+function getCurrentPayrollPeriod() {
+  return new Intl.DateTimeFormat('id-ID', {
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date());
+}
+
 export function renderPayrollPage() {
   const payrollList = store.getPayroll();
-  const currentPeriod = 'September 2026';
+  const currentPeriod = payrollList[0]?.period || 'Belum ada data';
+  const generationPeriod = getCurrentPayrollPeriod();
 
   const totalBase = payrollList.reduce((acc, p) => acc + (p.baseSalary || 0), 0);
   const totalAllowances = payrollList.reduce((acc, p) => acc + (p.allowanceTransport || 0) + (p.allowanceMeal || 0) + (p.overtime || 0), 0);
@@ -30,7 +38,7 @@ export function renderPayrollPage() {
             ${icon('calendar', { size: 14, style: 'margin-right: 4px;' })} Periode: ${currentPeriod}
           </div>
           <button class="btn btn-primary" id="btn-generate-payroll">
-            ${icon('creditCard', { size: 15 })} Generate Payroll Oktober 2026
+            ${icon('creditCard', { size: 15 })} Generate Payroll ${generationPeriod}
           </button>
         </div>
       </div>
@@ -85,7 +93,9 @@ export function renderPayrollPage() {
           </div>
         </div>
         <div class="chart-canvas-container">
-          <canvas id="payroll-stacked-canvas"></canvas>
+          ${payrollList.length
+            ? '<canvas id="payroll-stacked-canvas"></canvas>'
+            : '<div class="text-muted" style="text-align:center;padding:48px 16px;">Belum ada data payroll di database.</div>'}
         </div>
       </div>
 
@@ -114,7 +124,7 @@ export function renderPayrollPage() {
               </tr>
             </thead>
             <tbody>
-              ${payrollList.map(item => {
+              ${payrollList.length ? payrollList.map(item => {
                 const totalAllowance = (item.allowanceTransport || 0) + (item.allowanceMeal || 0);
                 const totalDeduction = (item.deductionTax || 0) + (item.deductionBPJS || 0);
 
@@ -148,7 +158,9 @@ export function renderPayrollPage() {
                     </td>
                   </tr>
                 `;
-              }).join('')}
+              }).join('') : `
+                <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted);">Belum ada data payroll di database.</td></tr>
+              `}
             </tbody>
           </table>
         </div>
@@ -158,24 +170,29 @@ export function renderPayrollPage() {
 }
 
 export function initPayrollPage() {
-  createPayrollChart('payroll-stacked-canvas');
+  const generationPeriod = getCurrentPayrollPeriod();
+  createPayrollChart('payroll-stacked-canvas', store.getPayroll());
 
   const genBtn = document.getElementById('btn-generate-payroll');
   if (genBtn) {
     genBtn.addEventListener('click', () => {
       showConfirmModal({
         title: 'Generate Payroll Batch',
-        message: 'Apakah Anda ingin mengkalkulasi dan mencatat batch penggajian untuk <strong>Oktober 2026</strong> ke dalam database?',
+        message: `Apakah Anda ingin mengkalkulasi dan mencatat batch penggajian untuk <strong>${generationPeriod}</strong> ke dalam database?`,
         confirmText: 'Generate Payroll',
         confirmClass: 'btn-primary',
-        onConfirm: () => {
-          const count = store.generatePayroll('Oktober 2026');
-          if (count > 0) {
-            showToast(`Payroll Oktober 2026 berhasil digenerate untuk ${count} karyawan`, 'success');
-          } else {
-            showToast('Payroll untuk periode ini sudah pernah digenerate sebelumnya', 'info');
+        onConfirm: async () => {
+          try {
+            const count = await store.generatePayroll(generationPeriod);
+            if (count > 0) {
+              showToast(`Payroll ${generationPeriod} berhasil digenerate untuk ${count} karyawan`, 'success');
+            } else {
+              showToast('Tidak ada payroll baru. Periksa data karyawan, gaji pokok, dan periode payroll.', 'info');
+            }
+            window.location.reload();
+          } catch (error) {
+            showToast(`Payroll gagal dibuat: ${error.message}`, 'error');
           }
-          setTimeout(() => window.location.reload(), 300);
         }
       });
     });

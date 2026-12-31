@@ -3,25 +3,48 @@
  */
 import Chart from 'chart.js/auto';
 
-export function createAttendanceTrendChart(canvasId) {
+export function createAttendanceTrendChart(canvasId, attendance) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return null;
+
+  const monthlyRecords = new Map();
+  attendance.forEach((record) => {
+    const date = new Date(`${record.date}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return;
+
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const month = monthlyRecords.get(key) || {
+      date,
+      total: 0,
+      onTime: 0,
+      late: 0
+    };
+    month.total += 1;
+    if (record.status === 'Hadir') month.onTime += 1;
+    if (record.status === 'Terlambat') month.late += 1;
+    monthlyRecords.set(key, month);
+  });
+  const months = [...monthlyRecords.values()].sort((a, b) => a.date - b.date).slice(-12);
+  const labels = months.map(({ date }) =>
+    new Intl.DateTimeFormat('id-ID', { month: 'short', year: '2-digit' }).format(date)
+  );
+  const percentage = (count, total) => total ? Math.round((count / total) * 100) : 0;
 
   const ctx = canvas.getContext('2d');
   return new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt'],
+      labels,
       datasets: [
         {
           label: 'Tepat Waktu (%)',
-          data: [92, 94, 91, 95, 93, 89, 94, 96, 95, 93],
+          data: months.map(({ onTime, total }) => percentage(onTime, total)),
           backgroundColor: 'rgba(37, 99, 235, 0.85)',
           borderRadius: 6
         },
         {
           label: 'Terlambat (%)',
-          data: [6, 4, 7, 3, 5, 8, 4, 3, 4, 5],
+          data: months.map(({ late, total }) => percentage(late, total)),
           backgroundColor: 'rgba(245, 158, 11, 0.85)',
           borderRadius: 6
         }
@@ -102,31 +125,47 @@ export function createDepartmentDonutChart(canvasId, departments) {
   });
 }
 
-export function createPayrollChart(canvasId) {
+export function createPayrollChart(canvasId, payroll) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return null;
+
+  const byDepartment = new Map();
+  payroll.forEach((record) => {
+    const department = record.department || 'Tanpa departemen';
+    const totals = byDepartment.get(department) || {
+      baseSalary: 0,
+      allowances: 0,
+      overtime: 0
+    };
+    totals.baseSalary += Number(record.baseSalary) || 0;
+    totals.allowances += (Number(record.allowanceTransport) || 0) + (Number(record.allowanceMeal) || 0);
+    totals.overtime += Number(record.overtime) || 0;
+    byDepartment.set(department, totals);
+  });
+  const entries = [...byDepartment.entries()];
+  const toMillions = value => Math.round(value / 100000) / 10;
 
   const ctx = canvas.getContext('2d');
   return new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['Produksi', 'Engineering', 'HR & GA', 'Finance', 'Marketing', 'IT'],
+      labels: entries.map(([department]) => department),
       datasets: [
         {
           label: 'Gaji Pokok',
-          data: [360, 290, 85, 110, 80, 105],
+          data: entries.map(([, totals]) => toMillions(totals.baseSalary)),
           backgroundColor: '#3b82f6',
           borderRadius: 4
         },
         {
           label: 'Tunjangan',
-          data: [75, 55, 18, 22, 16, 24],
+          data: entries.map(([, totals]) => toMillions(totals.allowances)),
           backgroundColor: '#10b981',
           borderRadius: 4
         },
         {
           label: 'Lembur',
-          data: [42, 28, 5, 8, 4, 12],
+          data: entries.map(([, totals]) => toMillions(totals.overtime)),
           backgroundColor: '#f59e0b',
           borderRadius: 4
         }

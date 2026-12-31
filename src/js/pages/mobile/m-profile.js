@@ -7,18 +7,8 @@ import { showToast } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 
 export function renderMobileProfilePage() {
-  const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001', email: 'employee001@example.invalid' };
-  const emp = store.getEmployee(user.id) || {
-    id: user.id || 'EMP-001',
-    name: user.name,
-    email: user.email,
-    phone: '0000000000',
-    department: 'Information Technology',
-    position: 'Fullstack Developer',
-    joinDate: '2022-03-01',
-    status: 'Tetap',
-    avatar: 'AP'
-  };
+  const user = store.getCurrentUser() || {};
+  const emp = user.employeeId ? store.getEmployee(user.employeeId) : null;
 
   return `
     <div class="mobile-app-container animate-fade-in">
@@ -35,15 +25,12 @@ export function renderMobileProfilePage() {
         <!-- Profile Header Card -->
         <div class="card" style="padding: 24px; text-align: center;">
           <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-600), var(--info-600)); color: #fff; font-size: 28px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); margin-bottom: 12px;">
-            ${emp.avatar || 'AP'}
+            ${emp?.avatar || user.avatar || '?'}
           </div>
-          <h2 style="font-size: 18px; color: var(--text-main); margin-bottom: 4px;">${emp.name}</h2>
-          <div style="font-size: 12px; color: var(--primary-700); font-weight: 600; font-family: monospace;">${emp.id}</div>
-          <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">${emp.position} &bull; ${emp.department}</div>
-          <span class="badge badge-success" style="margin-top: 8px;">
-            <span class="badge-dot"></span>
-            Karyawan ${emp.status}
-          </span>
+          <h2 style="font-size: 18px; color: var(--text-main); margin-bottom: 4px;">${emp?.name || user.name || ''}</h2>
+          <div style="font-size: 12px; color: var(--primary-700); font-weight: 600; font-family: monospace;">${emp?.id || user.employeeId || ''}</div>
+          <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">${emp ? `${emp.position || ''}${emp.department ? ` • ${emp.department}` : ''}` : user.role || ''}</div>
+          ${emp ? `<span class="badge badge-success" style="margin-top: 8px;"><span class="badge-dot"></span>Karyawan ${emp.status}</span>` : '<p class="card-desc">Akun ini belum ditautkan ke profil karyawan.</p>'}
         </div>
 
         <!-- Info List Card -->
@@ -52,15 +39,15 @@ export function renderMobileProfilePage() {
           <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
             <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
               <span style="color: var(--text-muted);">Email Kantor:</span>
-              <strong style="color: var(--text-main);">${emp.email}</strong>
+              <strong style="color: var(--text-main);">${emp?.email || user.email || '—'}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
               <span style="color: var(--text-muted);">Nomor Telepon:</span>
-              <strong style="color: var(--text-main);">${emp.phone}</strong>
+              <strong style="color: var(--text-main);">${emp?.phone || '—'}</strong>
             </div>
             <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
               <span style="color: var(--text-muted);">Tanggal Bergabung:</span>
-              <strong style="color: var(--text-main);">${formatDate(emp.joinDate)}</strong>
+              <strong style="color: var(--text-main);">${emp?.joinDate ? formatDate(emp.joinDate) : '—'}</strong>
             </div>
             <div style="display: flex; justify-content: space-between;">
               <span style="color: var(--text-muted);">Perusahaan:</span>
@@ -71,22 +58,6 @@ export function renderMobileProfilePage() {
 
         <!-- Actions List -->
         <div class="card" style="padding: 8px;">
-          <a href="javascript:void(0)" onclick="alert('Fitur update pendaftaran biometrik Face ID CNN')" style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-main); text-decoration: none;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="color: var(--primary-600);">${icon('camera', { size: 16 })}</span>
-              <span style="font-size: 13px; font-weight: 500;">Perbarui Face ID Biometrik</span>
-            </div>
-            <span style="color: var(--text-subtle);">${icon('chevronRight', { size: 14 })}</span>
-          </a>
-
-          <a href="javascript:void(0)" onclick="alert('Fitur ubah kata sandi akun')" style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-main); text-decoration: none;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="color: var(--warning-600);">${icon('lock', { size: 16 })}</span>
-              <span style="font-size: 13px; font-weight: 500;">Ubah Kata Sandi Akun</span>
-            </div>
-            <span style="color: var(--text-subtle);">${icon('chevronRight', { size: 14 })}</span>
-          </a>
-
           <a href="#/dashboard" style="display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid var(--border-subtle); color: var(--primary-700); text-decoration: none;">
             <div style="display: flex; align-items: center; gap: 10px;">
               <span style="color: var(--primary-700);">${icon('laptop', { size: 16 })}</span>

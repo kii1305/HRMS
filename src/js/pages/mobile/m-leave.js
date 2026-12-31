@@ -7,8 +7,15 @@ import { showToast } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 
 export function renderMobileLeavePage() {
-  const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001', department: 'Information Technology' };
-  const leaves = store.getLeaves().filter(l => l.name === user.name || l.employeeId === user.id);
+  const user = store.getCurrentUser() || {};
+  const leaves = store.getLeaves().filter(l => l.employeeId === user.employeeId);
+  const employee = user.employeeId ? store.getEmployee(user.employeeId) : null;
+  const quota = employee?.leaveQuota || {};
+  const approvedLeaves = leaves.filter(leave => leave.status === 'Approved');
+  const usedDays = type => approvedLeaves
+    .filter(leave => leave.type === type)
+    .reduce((total, leave) => total + Number(leave.days || leave.daysCount || 0), 0);
+  const remaining = (type, total) => Math.max(0, Number(total || 0) - usedDays(type));
 
   return `
     <div class="mobile-app-container animate-fade-in">
@@ -25,19 +32,19 @@ export function renderMobileLeavePage() {
         <!-- Leave Quota Widget -->
         <div class="card" style="padding: 16px; background: linear-gradient(135deg, #1e3a5f, #0f172a); color: #fff;">
           <strong style="font-size: 13px; color: var(--primary-300); display: block; margin-bottom: 12px; text-transform: uppercase;">
-            Sisa Kuota Cuti Anda (2026)
+          Sisa Kuota Cuti
           </strong>
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
             <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: var(--radius-md);">
-              <div style="font-size: 20px; font-weight: 800; color: #fff;">8/12</div>
+              <div style="font-size: 20px; font-weight: 800; color: #fff;">${employee ? `${remaining('Cuti Tahunan', quota.annual)}/${quota.annual || 0}` : '—'}</div>
               <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Cuti Tahunan</div>
             </div>
             <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: var(--radius-md);">
-              <div style="font-size: 20px; font-weight: 800; color: #fff;">11/14</div>
+              <div style="font-size: 20px; font-weight: 800; color: #fff;">${employee ? `${remaining('Izin Sakit', quota.sick)}/${quota.sick || 0}` : '—'}</div>
               <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Cuti Sakit</div>
             </div>
             <div style="background: rgba(255,255,255,0.08); padding: 10px; border-radius: var(--radius-md);">
-              <div style="font-size: 20px; font-weight: 800; color: #fff;">3/3</div>
+              <div style="font-size: 20px; font-weight: 800; color: #fff;">${employee ? `${remaining('Izin Khusus', quota.special)}/${quota.special || 0}` : '—'}</div>
               <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Izin Khusus</div>
             </div>
           </div>
@@ -114,20 +121,28 @@ export function initMobileLeavePage() {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const user = store.getCurrentUser() || { name: 'Demo Employee 001', id: 'EMP-001', department: 'Information Technology' };
+      const user = store.getCurrentUser() || {};
+      if (!user.employeeId) {
+        showToast('Akun belum terhubung ke data karyawan.', 'error');
+        return;
+      }
       const type = document.getElementById('m-leave-type').value;
       const startDate = document.getElementById('m-leave-start').value;
       const endDate = document.getElementById('m-leave-end').value;
       const reason = document.getElementById('m-leave-reason').value.trim();
+      const daysCount = Math.floor((new Date(`${endDate}T00:00:00`) - new Date(`${startDate}T00:00:00`)) / 86400000) + 1;
+      if (daysCount < 1) {
+        showToast('Tanggal selesai harus sama atau setelah tanggal mulai.', 'error');
+        return;
+      }
 
       store.addLeave({
-        employeeId: user.id || 'EMP-001',
+        employeeId: user.employeeId,
         name: user.name,
-        department: user.department || 'Information Technology',
         type,
         startDate,
         endDate,
-        daysCount: 2,
+        daysCount,
         reason
       });
 

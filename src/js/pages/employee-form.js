@@ -48,13 +48,13 @@ export function renderEmployeeFormPage() {
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="emp-name">Nama Lengkap <span class="required">*</span></label>
-              <input type="text" id="emp-name" class="form-control" placeholder="Contoh: Demo Employee 001" value="${emp?.name || ''}" required />
+              <input type="text" id="emp-name" class="form-control" placeholder="Nama lengkap karyawan" value="${emp?.name || ''}" required />
               <div class="form-feedback error" id="err-name" style="display: none;"></div>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="emp-email">Email Korporat <span class="required">*</span></label>
-              <input type="email" id="emp-email" class="form-control" placeholder="demo-user@example.invalid" value="${emp?.email || ''}" required />
+              <input type="email" id="emp-email" class="form-control" placeholder="nama@perusahaan.com" value="${emp?.email || ''}" required />
               <div class="form-feedback error" id="err-email" style="display: none;"></div>
             </div>
           </div>
