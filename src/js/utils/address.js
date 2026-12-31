@@ -1,4 +1,5 @@
-const ADDRESS_PREFIX = 'HRMS-ADDRESS-V1:';
+const ADDRESS_PREFIX = 'HRMS-ADDRESS-V2:';
+const LEGACY_ADDRESS_PREFIX = 'HRMS-ADDRESS-V1:';
 const REGION_KEYS = ['province', 'regency', 'district', 'village'];
 
 function normalizeRegion(region) {
@@ -9,19 +10,32 @@ function normalizeRegion(region) {
 export function parseEmployeeAddress(value) {
   const address = typeof value === 'string' ? value : '';
   const emptyAddress = {
-    detail: address,
+    street: address,
+    houseNumber: '',
+    rt: '',
+    rw: '',
+    additionalDetail: '',
     province: null,
     regency: null,
     district: null,
     village: null
   };
-  if (!address.startsWith(ADDRESS_PREFIX)) return emptyAddress;
+  const prefix = address.startsWith(ADDRESS_PREFIX)
+    ? ADDRESS_PREFIX
+    : address.startsWith(LEGACY_ADDRESS_PREFIX) ? LEGACY_ADDRESS_PREFIX : null;
+  if (!prefix) return emptyAddress;
 
   try {
-    const parsed = JSON.parse(address.slice(ADDRESS_PREFIX.length));
-    if (!parsed || parsed.version !== 1) return emptyAddress;
+    const parsed = JSON.parse(address.slice(prefix.length));
+    if (!parsed || ![1, 2].includes(parsed.version)) return emptyAddress;
     return {
-      detail: typeof parsed.detail === 'string' ? parsed.detail : '',
+      street: typeof parsed.street === 'string'
+        ? parsed.street
+        : typeof parsed.detail === 'string' ? parsed.detail : '',
+      houseNumber: typeof parsed.houseNumber === 'string' ? parsed.houseNumber : '',
+      rt: typeof parsed.rt === 'string' ? parsed.rt : '',
+      rw: typeof parsed.rw === 'string' ? parsed.rw : '',
+      additionalDetail: typeof parsed.additionalDetail === 'string' ? parsed.additionalDetail : '',
       province: normalizeRegion(parsed.province),
       regency: normalizeRegion(parsed.regency),
       district: normalizeRegion(parsed.district),
@@ -32,16 +46,32 @@ export function parseEmployeeAddress(value) {
   }
 }
 
-export function serializeEmployeeAddress({ detail = '', ...regions }) {
+export function serializeEmployeeAddress({
+  street = '',
+  houseNumber = '',
+  rt = '',
+  rw = '',
+  additionalDetail = '',
+  ...regions
+}) {
   const normalizedRegions = Object.fromEntries(
     REGION_KEYS.map(key => [key, normalizeRegion(regions[key])])
   );
-  const addressDetail = String(detail).trim();
-  if (!REGION_KEYS.some(key => normalizedRegions[key])) return addressDetail;
+  const addressFields = {
+    street: String(street).trim(),
+    houseNumber: String(houseNumber).trim(),
+    rt: String(rt).trim(),
+    rw: String(rw).trim(),
+    additionalDetail: String(additionalDetail).trim()
+  };
+  if (
+    !REGION_KEYS.some(key => normalizedRegions[key]) &&
+    !Object.values(addressFields).some(Boolean)
+  ) return '';
 
   return `${ADDRESS_PREFIX}${JSON.stringify({
-    version: 1,
-    detail: addressDetail,
+    version: 2,
+    ...addressFields,
     ...normalizedRegions
   })}`;
 }
@@ -49,7 +79,11 @@ export function serializeEmployeeAddress({ detail = '', ...regions }) {
 export function formatEmployeeAddress(value) {
   const address = parseEmployeeAddress(value);
   return [
-    address.detail,
+    address.street,
+    address.houseNumber && `No. ${address.houseNumber}`,
+    address.rt && `RT ${address.rt}`,
+    address.rw && `RW ${address.rw}`,
+    address.additionalDetail,
     address.village?.name,
     address.district?.name,
     address.regency?.name,

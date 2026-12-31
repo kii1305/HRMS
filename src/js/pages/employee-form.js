@@ -11,6 +11,7 @@ import {
   parseEmployeeAddress,
   serializeEmployeeAddress
 } from '../utils/address.js';
+import { normalizeIndonesianPhone } from '../utils/phone.js';
 
 const REGION_LEVELS = ['provinces', 'regencies', 'districts', 'villages'];
 const REGION_LABELS = {
@@ -84,7 +85,7 @@ export function renderEmployeeFormPage() {
           <div class="form-row-3">
             <div class="form-group">
               <label class="form-label" for="emp-phone">Nomor Telepon / WhatsApp <span class="required">*</span></label>
-              <input type="text" id="emp-phone" class="form-control" placeholder="0812-xxxx-xxxx" value="${emp?.phone || ''}" required />
+              <input type="tel" inputmode="tel" id="emp-phone" class="form-control" placeholder="08511234567" value="${normalizeIndonesianPhone(emp?.phone || '')}" required />
               <div class="form-feedback error" id="err-phone" style="display: none;"></div>
             </div>
 
@@ -136,12 +137,30 @@ export function renderEmployeeFormPage() {
                 </select>
               </div>
             </div>
-            <p id="address-region-status" class="card-desc" role="status" style="margin: 0 0 12px;"></p>
-            <button type="button" class="btn btn-secondary" id="btn-retry-regions" hidden style="margin-bottom: 12px;">
-              Coba Muat Wilayah Lagi
-            </button>
-            <label class="form-label" for="emp-address">Alamat Jalan / Detail</label>
-            <textarea id="emp-address" class="form-control" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, patokan...">${escapeHtml(savedAddress.detail)}</textarea>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="emp-address-street">Nama Jalan</label>
+                <input type="text" id="emp-address-street" class="form-control" placeholder="Contoh: Jl. Merdeka" value="${escapeHtml(savedAddress.street)}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="emp-address-house-number">Nomor Rumah / Blok</label>
+                <input type="text" id="emp-address-house-number" class="form-control" placeholder="Contoh: 10A / Blok C" value="${escapeHtml(savedAddress.houseNumber)}" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="emp-address-rt">RT</label>
+                <input type="text" inputmode="numeric" id="emp-address-rt" class="form-control" placeholder="Contoh: 001" value="${escapeHtml(savedAddress.rt)}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="emp-address-rw">RW</label>
+                <input type="text" inputmode="numeric" id="emp-address-rw" class="form-control" placeholder="Contoh: 002" value="${escapeHtml(savedAddress.rw)}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="emp-address-additional">Detail Alamat / Patokan</label>
+              <textarea id="emp-address-additional" class="form-control" rows="2" placeholder="Contoh: dekat pasar atau gang sebelah sekolah">${escapeHtml(savedAddress.additionalDetail)}</textarea>
+            </div>
           </div>
         </div>
 
@@ -274,11 +293,30 @@ export function initEmployeeFormPage() {
   const restrictPhoneInput = (e) => {
     e.target.value = e.target.value.replace(/[^0-9+\-\s]/g, '');
   };
+  const normalizePhoneOnPaste = (e) => {
+    const input = e.currentTarget;
+    const pastedText = e.clipboardData?.getData('text');
+    if (!pastedText) return;
+
+    e.preventDefault();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    const combined = input.value.slice(0, start) + pastedText + input.value.slice(end);
+    input.value = normalizeIndonesianPhone(combined);
+    input.setSelectionRange(input.value.length, input.value.length);
+  };
+  const normalizePhoneOnBlur = (e) => {
+    e.target.value = normalizeIndonesianPhone(e.target.value);
+  };
 
   if (nameInput) nameInput.addEventListener('input', restrictNameInput);
   if (emNameInput) emNameInput.addEventListener('input', restrictNameInput);
-  if (phoneInput) phoneInput.addEventListener('input', restrictPhoneInput);
-  if (emPhoneInput) emPhoneInput.addEventListener('input', restrictPhoneInput);
+  for (const input of [phoneInput, emPhoneInput]) {
+    if (!input) continue;
+    input.addEventListener('input', restrictPhoneInput);
+    input.addEventListener('paste', normalizePhoneOnPaste);
+    input.addEventListener('blur', normalizePhoneOnBlur);
+  }
 
   if (draftBtn) {
     draftBtn.addEventListener('click', () => {
@@ -305,7 +343,11 @@ export function initEmployeeFormPage() {
       const birthDate = document.getElementById('emp-birthdate').value;
       const preserveSavedRegions = !hasChangedRegionSelection();
       const address = serializeEmployeeAddress({
-        detail: document.getElementById('emp-address').value,
+        street: document.getElementById('emp-address-street').value,
+        houseNumber: document.getElementById('emp-address-house-number').value,
+        rt: document.getElementById('emp-address-rt').value,
+        rw: document.getElementById('emp-address-rw').value,
+        additionalDetail: document.getElementById('emp-address-additional').value,
         province: getSelectedRegion('emp-address-province') || (preserveSavedRegions ? savedAddress.province : null),
         regency: getSelectedRegion('emp-address-regency') || (preserveSavedRegions ? savedAddress.regency : null),
         district: getSelectedRegion('emp-address-district') || (preserveSavedRegions ? savedAddress.district : null),
@@ -394,16 +436,8 @@ function initializeAddressRegions(savedAddress) {
   };
   if (Object.values(selects).some(select => !select)) return;
 
-  const status = document.getElementById('address-region-status');
-  const retryButton = document.getElementById('btn-retry-regions');
   const sequences = Object.fromEntries(REGION_LEVELS.map(level => [level, 0]));
-  let retryLoad = null;
   let selectionChanged = false;
-
-  function setStatus(message, isError = false) {
-    status.textContent = message;
-    status.style.color = isError ? 'var(--danger, #b91c1c)' : 'var(--text-muted)';
-  }
 
   function setOptions(select, items, placeholder, selectedCode = '') {
     select.replaceChildren(new Option(placeholder, ''));
@@ -419,8 +453,6 @@ function initializeAddressRegions(savedAddress) {
     sequences[level] += 1;
     setOptions(selects[level], [], REGION_PLACEHOLDERS[level]);
     selects[level].disabled = true;
-    retryButton.hidden = true;
-    retryLoad = null;
   }
 
   async function loadOptions(level, parentCode = '', selectedCode = '') {
@@ -428,25 +460,19 @@ function initializeAddressRegions(savedAddress) {
     const select = selects[level];
     select.disabled = true;
     setOptions(select, [], parentCode ? `Memuat ${REGION_LABELS[level]}...` : REGION_PLACEHOLDERS[level]);
-    retryButton.hidden = true;
-    retryLoad = null;
 
     if (!parentCode && level !== 'provinces') return false;
 
-    setStatus(`Memuat daftar ${REGION_LABELS[level]}...`);
     try {
       const regions = await getRegions(level, parentCode);
       if (sequence !== sequences[level]) return false;
       setOptions(select, regions, REGION_PLACEHOLDERS[level], selectedCode);
       select.disabled = false;
-      setStatus('Data wilayah bersumber dari wilayah.id.');
       return true;
     } catch (error) {
       if (sequence !== sequences[level]) return false;
       setOptions(select, [], `Gagal memuat ${REGION_LABELS[level]}`);
-      setStatus(`Gagal memuat daftar ${REGION_LABELS[level]}: ${error.message}`, true);
-      retryButton.hidden = false;
-      retryLoad = () => loadOptions(level, parentCode, selectedCode);
+      showToast(`Gagal memuat daftar ${REGION_LABELS[level]}: ${error.message}`, 'error');
       return false;
     }
   }
@@ -458,8 +484,6 @@ function initializeAddressRegions(savedAddress) {
     clearOptions('villages');
     if (selects.provinces.value) {
       loadOptions('regencies', selects.provinces.value);
-    } else {
-      setStatus('Pilih provinsi untuk memuat kabupaten/kota.');
     }
   });
 
@@ -469,8 +493,6 @@ function initializeAddressRegions(savedAddress) {
     clearOptions('villages');
     if (selects.regencies.value) {
       loadOptions('districts', selects.regencies.value);
-    } else {
-      setStatus('Pilih kabupaten/kota untuk memuat kecamatan.');
     }
   });
 
@@ -479,13 +501,7 @@ function initializeAddressRegions(savedAddress) {
     clearOptions('villages');
     if (selects.districts.value) {
       loadOptions('villages', selects.districts.value);
-    } else {
-      setStatus('Pilih kecamatan untuk memuat kelurahan/desa.');
     }
-  });
-
-  retryButton.addEventListener('click', () => {
-    if (retryLoad) retryLoad();
   });
 
   async function restoreSavedSelection() {
