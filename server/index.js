@@ -39,6 +39,38 @@ const asyncRoute = (handler) => (req, res, next) =>
 const asNumber = (value) => value == null ? 0 : Number(value);
 const asDate = (value) => value || null;
 const asJson = (value) => JSON.stringify(value ?? {});
+const REGION_API_BASE = 'https://wilayah.id/api';
+const REGION_LEVELS = new Set(['regencies', 'districts', 'villages']);
+
+async function sendRegionList(res, path) {
+  let response;
+  try {
+    response = await fetch(`${REGION_API_BASE}${path}`, {
+      headers: { Accept: 'application/json' }
+    });
+  } catch (error) {
+    console.error('Wilayah API request failed:', error.message);
+    return sendError(res, 'Tidak dapat menghubungi layanan data wilayah.', 502);
+  }
+
+  if (!response.ok) {
+    console.error(`Wilayah API returned HTTP ${response.status} for ${path}`);
+    return sendError(res, 'Layanan data wilayah gagal memuat daftar.', 502);
+  }
+
+  let result;
+  try {
+    result = await response.json();
+  } catch (error) {
+    console.error('Wilayah API returned invalid JSON:', error.message);
+    return sendError(res, 'Respons layanan data wilayah tidak valid.', 502);
+  }
+
+  if (!Array.isArray(result?.data)) {
+    return sendError(res, 'Format data wilayah dari layanan tidak valid.', 502);
+  }
+  return sendSuccess(res, result.data);
+}
 
 function authenticate(req, res, next) {
   let token = req.headers.cookie
@@ -377,6 +409,21 @@ app.post('/api/v1/auth/logout', (req, res) => {
 });
 
 app.use('/api/v1', authenticate);
+
+app.get('/api/v1/regions/provinces', asyncRoute(async (_req, res) => (
+  sendRegionList(res, '/provinces.json')
+)));
+
+app.get('/api/v1/regions/:level/:code', asyncRoute(async (req, res) => {
+  const { level, code } = req.params;
+  if (!REGION_LEVELS.has(level)) {
+    return sendError(res, 'Tingkat wilayah tidak dikenal.', 400);
+  }
+  if (!/^\d{2}(?:\.\d{2}){0,2}$/.test(code)) {
+    return sendError(res, 'Kode wilayah induk tidak valid.', 400);
+  }
+  return sendRegionList(res, `/${level}/${encodeURIComponent(code)}.json`);
+}));
 
 app.get('/api/v1/employees', asyncRoute(async (req, res) => {
   const { rows } = await pool.query(`${employeeSelect} ORDER BY e.nip`);

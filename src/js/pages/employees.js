@@ -7,6 +7,7 @@ import { renderPagination } from '../components/pagination.js';
 import { showModal, showConfirmModal } from '../components/modal.js';
 import { showToast } from '../components/toast.js';
 import { icon } from '../utils/icons.js';
+import { escapeHtml, formatEmployeeAddress } from '../utils/address.js';
 
 let currentPage = 1;
 const PAGE_SIZE = 6;
@@ -275,7 +276,7 @@ function openEmployeeDetailModal(empId) {
       </div>
       <div style="grid-column: span 2;">
         <span style="color: var(--text-muted); display: block; margin-bottom: 2px;">Alamat Domisili</span>
-        <strong style="color: var(--text-main);">${emp.address}</strong>
+        <strong style="color: var(--text-main);">${escapeHtml(formatEmployeeAddress(emp.address) || '-')}</strong>
       </div>
       <div style="grid-column: span 2; background: var(--gray-50); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
         <span style="color: var(--text-muted); display: block; margin-bottom: 4px; font-weight: 600;">Kontak Darurat</span>

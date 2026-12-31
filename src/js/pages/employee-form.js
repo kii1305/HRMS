@@ -5,6 +5,26 @@ import { store } from '../store.js';
 import { validateForm } from '../utils/validate.js';
 import { showToast } from '../components/toast.js';
 import { icon } from '../utils/icons.js';
+import { getRegions } from '../services/regions.js';
+import {
+  escapeHtml,
+  parseEmployeeAddress,
+  serializeEmployeeAddress
+} from '../utils/address.js';
+
+const REGION_LEVELS = ['provinces', 'regencies', 'districts', 'villages'];
+const REGION_LABELS = {
+  provinces: 'provinsi',
+  regencies: 'kabupaten/kota',
+  districts: 'kecamatan',
+  villages: 'kelurahan/desa'
+};
+const REGION_PLACEHOLDERS = {
+  provinces: 'Pilih Provinsi',
+  regencies: 'Pilih Kabupaten/Kota',
+  districts: 'Pilih Kecamatan',
+  villages: 'Pilih Kelurahan/Desa'
+};
 
 export function renderEmployeeFormPage() {
   const hash = window.location.hash;
@@ -18,6 +38,7 @@ export function renderEmployeeFormPage() {
   const emp = isEdit ? store.getEmployee(employeeId) : null;
   const departments = store.getDepartments();
   const positions = store.getPositions();
+  const savedAddress = parseEmployeeAddress(emp?.address);
   const toDateInputValue = value => value ? String(value).slice(0, 10) : '';
 
   return `
@@ -83,8 +104,44 @@ export function renderEmployeeFormPage() {
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="emp-address">Alamat Tempat Tinggal (Domisili)</label>
-            <textarea id="emp-address" class="form-control" rows="2" placeholder="Alamat lengkap tempat tinggal sekarang...">${emp?.address || ''}</textarea>
+            <label class="form-label">Wilayah Domisili</label>
+            <p class="card-desc" style="margin: 0 0 12px;">
+              Pilih berurutan dari provinsi hingga kelurahan/desa. Semua pilihan wilayah opsional.
+            </p>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="emp-address-province">Provinsi</label>
+                <select id="emp-address-province" class="form-control">
+                  <option value="">Memuat provinsi...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="emp-address-regency">Kabupaten/Kota</label>
+                <select id="emp-address-regency" class="form-control" disabled>
+                  <option value="">Pilih Kabupaten/Kota</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="emp-address-district">Kecamatan</label>
+                <select id="emp-address-district" class="form-control" disabled>
+                  <option value="">Pilih Kecamatan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="emp-address-village">Kelurahan/Desa</label>
+                <select id="emp-address-village" class="form-control" disabled>
+                  <option value="">Pilih Kelurahan/Desa</option>
+                </select>
+              </div>
+            </div>
+            <p id="address-region-status" class="card-desc" role="status" style="margin: 0 0 12px;"></p>
+            <button type="button" class="btn btn-secondary" id="btn-retry-regions" hidden style="margin-bottom: 12px;">
+              Coba Muat Wilayah Lagi
+            </button>
+            <label class="form-label" for="emp-address">Alamat Jalan / Detail</label>
+            <textarea id="emp-address" class="form-control" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, patokan...">${escapeHtml(savedAddress.detail)}</textarea>
           </div>
         </div>
 
@@ -197,6 +254,11 @@ export function initEmployeeFormPage() {
 
   const form = document.getElementById('employee-crud-form');
   const draftBtn = document.getElementById('btn-save-draft');
+  const savedAddress = parseEmployeeAddress(
+    employeeId ? store.getEmployee(employeeId)?.address : ''
+  );
+
+  const hasChangedRegionSelection = initializeAddressRegions(savedAddress);
 
   const nameInput = document.getElementById('emp-name');
   const emNameInput = document.getElementById('emp-em-name');
@@ -241,7 +303,14 @@ export function initEmployeeFormPage() {
       const phone = document.getElementById('emp-phone').value.trim();
       const gender = document.getElementById('emp-gender').value;
       const birthDate = document.getElementById('emp-birthdate').value;
-      const address = document.getElementById('emp-address').value.trim();
+      const preserveSavedRegions = !hasChangedRegionSelection();
+      const address = serializeEmployeeAddress({
+        detail: document.getElementById('emp-address').value,
+        province: getSelectedRegion('emp-address-province') || (preserveSavedRegions ? savedAddress.province : null),
+        regency: getSelectedRegion('emp-address-regency') || (preserveSavedRegions ? savedAddress.regency : null),
+        district: getSelectedRegion('emp-address-district') || (preserveSavedRegions ? savedAddress.district : null),
+        village: getSelectedRegion('emp-address-village') || (preserveSavedRegions ? savedAddress.village : null)
+      });
       const department = document.getElementById('emp-department').value;
       const position = document.getElementById('emp-position').value;
       const joinDate = document.getElementById('emp-joindate').value;
@@ -308,4 +377,138 @@ export function initEmployeeFormPage() {
       window.location.hash = '#/employees';
     });
   }
+}
+
+function getSelectedRegion(selectId) {
+  const select = document.getElementById(selectId);
+  const option = select?.selectedOptions[0];
+  return option?.value ? { code: option.value, name: option.textContent } : null;
+}
+
+function initializeAddressRegions(savedAddress) {
+  const selects = {
+    provinces: document.getElementById('emp-address-province'),
+    regencies: document.getElementById('emp-address-regency'),
+    districts: document.getElementById('emp-address-district'),
+    villages: document.getElementById('emp-address-village')
+  };
+  if (Object.values(selects).some(select => !select)) return;
+
+  const status = document.getElementById('address-region-status');
+  const retryButton = document.getElementById('btn-retry-regions');
+  const sequences = Object.fromEntries(REGION_LEVELS.map(level => [level, 0]));
+  let retryLoad = null;
+  let selectionChanged = false;
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.style.color = isError ? 'var(--danger, #b91c1c)' : 'var(--text-muted)';
+  }
+
+  function setOptions(select, items, placeholder, selectedCode = '') {
+    select.replaceChildren(new Option(placeholder, ''));
+    for (const item of items) {
+      select.add(new Option(item.name, item.code));
+    }
+    if (selectedCode && items.some(item => item.code === selectedCode)) {
+      select.value = selectedCode;
+    }
+  }
+
+  function clearOptions(level) {
+    sequences[level] += 1;
+    setOptions(selects[level], [], REGION_PLACEHOLDERS[level]);
+    selects[level].disabled = true;
+    retryButton.hidden = true;
+    retryLoad = null;
+  }
+
+  async function loadOptions(level, parentCode = '', selectedCode = '') {
+    const sequence = ++sequences[level];
+    const select = selects[level];
+    select.disabled = true;
+    setOptions(select, [], parentCode ? `Memuat ${REGION_LABELS[level]}...` : REGION_PLACEHOLDERS[level]);
+    retryButton.hidden = true;
+    retryLoad = null;
+
+    if (!parentCode && level !== 'provinces') return false;
+
+    setStatus(`Memuat daftar ${REGION_LABELS[level]}...`);
+    try {
+      const regions = await getRegions(level, parentCode);
+      if (sequence !== sequences[level]) return false;
+      setOptions(select, regions, REGION_PLACEHOLDERS[level], selectedCode);
+      select.disabled = false;
+      setStatus('Data wilayah bersumber dari wilayah.id.');
+      return true;
+    } catch (error) {
+      if (sequence !== sequences[level]) return false;
+      setOptions(select, [], `Gagal memuat ${REGION_LABELS[level]}`);
+      setStatus(`Gagal memuat daftar ${REGION_LABELS[level]}: ${error.message}`, true);
+      retryButton.hidden = false;
+      retryLoad = () => loadOptions(level, parentCode, selectedCode);
+      return false;
+    }
+  }
+
+  selects.provinces.addEventListener('change', () => {
+    selectionChanged = true;
+    clearOptions('regencies');
+    clearOptions('districts');
+    clearOptions('villages');
+    if (selects.provinces.value) {
+      loadOptions('regencies', selects.provinces.value);
+    } else {
+      setStatus('Pilih provinsi untuk memuat kabupaten/kota.');
+    }
+  });
+
+  selects.regencies.addEventListener('change', () => {
+    selectionChanged = true;
+    clearOptions('districts');
+    clearOptions('villages');
+    if (selects.regencies.value) {
+      loadOptions('districts', selects.regencies.value);
+    } else {
+      setStatus('Pilih kabupaten/kota untuk memuat kecamatan.');
+    }
+  });
+
+  selects.districts.addEventListener('change', () => {
+    selectionChanged = true;
+    clearOptions('villages');
+    if (selects.districts.value) {
+      loadOptions('villages', selects.districts.value);
+    } else {
+      setStatus('Pilih kecamatan untuk memuat kelurahan/desa.');
+    }
+  });
+
+  retryButton.addEventListener('click', () => {
+    if (retryLoad) retryLoad();
+  });
+
+  async function restoreSavedSelection() {
+    const provinceLoaded = await loadOptions('provinces', '', savedAddress.province?.code);
+    if (!provinceLoaded || !selects.provinces.value) return;
+
+    const regencyLoaded = await loadOptions(
+      'regencies',
+      selects.provinces.value,
+      savedAddress.regency?.code
+    );
+    if (!regencyLoaded || !selects.regencies.value) return;
+
+    const districtLoaded = await loadOptions(
+      'districts',
+      selects.regencies.value,
+      savedAddress.district?.code
+    );
+    if (!districtLoaded || !selects.districts.value) return;
+
+    await loadOptions('villages', selects.districts.value, savedAddress.village?.code);
+  }
+
+  restoreSavedSelection();
+  return () => selectionChanged;
 }

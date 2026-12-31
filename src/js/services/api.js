@@ -44,6 +44,14 @@ export const api = {
     return request('/sync');
   },
 
+  // Indonesian administrative regions
+  async getRegions(level, parentCode = '') {
+    const endpoint = level === 'provinces'
+      ? '/regions/provinces'
+      : `/regions/${encodeURIComponent(level)}/${encodeURIComponent(parentCode)}`;
+    return request(endpoint);
+  },
+
   // Authentication
   async login(email, password) {
     return request('/auth/login', {
